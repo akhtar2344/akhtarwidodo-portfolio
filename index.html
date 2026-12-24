@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fcfcfb">
   <title>Akhtar Widodo · Design Engineer</title>
-  <meta name="description" content="Akhtar Widodo, design engineer in Kuala Lumpur. Experience, selected work and independent studies in product design, brand identity and motion.">
+  <meta name="description" content="Akhtar Widodo, design engineer in Kuala Lumpur. Independent software, client work and studies in interaction, identity and motion.">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="format-detection" content="telephone=no">
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNTIwIDM1MjAiIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+CiAgPHJlY3Qgd2lkdGg9IjM1MjAiIGhlaWdodD0iMzUyMCIgcng9Ijc5MiIgZmlsbD0iI2ZmZiIvPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQzOCA3NzkpIj4KICAgIDxwYXRoIGQ9Ik0xNTcwLjYgMEMxNTgzLjE5IDAgMTU5NC43NSA2Ljk1ODMxIDE2MDAuNjQgMTguMDg1TDE5MDAuMjUgNTgzLjY5OUwyNjEwLjcgMjUuNDI1OEMyNjIzLjgzIDE1LjExNDMgMjY0My4wNiAyNC40NjMzIDI2NDMuMDYgNDEuMTUyM1Y4MzQuNzU1QzI2NDMuMDYgODQ3Ljc1NCAyNjM1LjY1IDg1OS42MTUgMjYyMy45NyA4NjUuMzEzTDIxNjcuMzggMTA4OC4wMkwyNjAzLjYyIDE5MTEuNThDMjYxNS42MiAxOTM0LjIzIDI1OTkuMiAxOTYxLjUgMjU3My41OCAxOTYxLjVIMTc3NC4zOEMxNzYxLjg3IDE5NjEuNSAxNzUwLjM2IDE5NTQuNjMgMTc0NC40NCAxOTQzLjYxTDE2ODguMTIgMTgzOC45MUwxNDcwLjQ0IDE0MjcuOTVMMzgzLjYxNyAxOTU4LjA2QzM3OC45NzUgMTk2MC4zMiAzNzMuODc3IDE5NjEuNSAzNjguNzEyIDE5NjEuNUgzNC4wNDcyQzguNDIyMzIgMTk2MS41IC03Ljk5MzMgMTkzNC4yMyA0LjAwMTI5IDE5MTEuNThMODY1LjMxMSAyODUuNTRMNzQwLjUwMSA0OS45MTVDNzI4LjUwNyAyNy4yNzA4IDc0NC45MjIgMCA3NzAuNTQ3IDBIMTU3MC42Wk00NTkuMDU1IDE2MzMuMDRDNDQwLjk2OSAxNjY1LjQ4IDQ4MC41NTYgMTY5OS4yOCA1MDkuNzU4IDE2NzYuMzNMMTI4MSAxMDcwLjNMMTAzMy40MSA2MDIuODk3TDQ1OS4wNTUgMTYzMy4wNFoiIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBmaWxsPSIjMDcwYjEwIi8+CiAgPC9nPgo8L3N2Zz4K">
@@ -118,10 +118,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --rule: #e2e2df;
   --edge: clamp(1.25rem, 6vw, 3.5rem);
   --column: 8.25rem;
-  --block: clamp(1.75rem, 5.6svh, 4rem);
+  --block: clamp(1.75rem, 5.2svh, 3.75rem);
   --line: #e8e8e5;
   --row: clamp(.5rem, 1.24svh, .875rem);
-  --top: clamp(2rem, 11svh, 9rem);
+  --top: clamp(2rem, 9svh, 8rem);
   color-scheme: light;
   background: var(--paper);
   color: var(--text);
@@ -184,13 +184,14 @@ li { min-width: 0 }
 .experience li { display: flex; align-items: baseline }
 .role::before { content: ", " }
 .year { margin-left: auto; padding-left: .5rem; font-size: .9375rem; white-space: nowrap; font-variant-numeric: tabular-nums }
-.selected li, .craft li { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr) }
-.craft li { grid-template-columns: 5rem minmax(0, 1fr) }
+.clients li, .craft li { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr) }
+.independent li { display: grid; grid-template-columns: 5rem minmax(0, 1fr) }
+.independent span { text-wrap: pretty }
 .contact { display: flex; flex-wrap: wrap; gap: .5rem 1.625rem }
 @media (min-width: 47.01rem) and (max-height: 800px) {
   :root {
-    --top: clamp(1rem, calc(33svh - 10.5rem), 5rem);
-    --block: clamp(1.25rem, calc(14svh - 4.25rem), 2.75rem);
+    --top: clamp(1rem, calc(32svh - 11rem), 4.5rem);
+    --block: clamp(1rem, calc(14svh - 4.5rem), 2.5rem);
     --row: clamp(.25rem, calc(3svh - .9rem), .625rem);
   }
   header { padding-bottom: .875rem }
@@ -210,13 +211,15 @@ li { min-width: 0 }
   .role { grid-row: 2; grid-column: 1 / -1 }
   .role::before { content: none }
   .year { font-size: .875rem; padding-left: .375rem }
-  .craft li { grid-template-columns: 4.5rem minmax(0,1fr) }
+  .independent li { grid-template-columns: 4.5rem minmax(0,1fr) }
 }
 @media (max-width: 37rem) {
   :root { line-height: 1.375 }
-  .selected li { grid-template-columns: minmax(0,1fr) }
+  .clients li { grid-template-columns: minmax(0,1fr) }
+  .craft li { grid-template-columns: 48% minmax(0,1fr) }
+  .craft li span { text-wrap: balance }
   .intro { margin-top: .875rem }
-  .role, .selected li span, .craft li span { font-size: .9375rem }
+  .role, .clients li span, .craft li span, .independent li span { font-size: .9375rem }
   .contact { gap: .5rem 1.25rem }
   section:last-child { display: flex; gap: 1.75rem; align-items: baseline; flex-wrap: wrap }
   section:last-child h2 { margin: 0 }
@@ -228,8 +231,9 @@ li { min-width: 0 }
   header { padding-bottom: .75rem }
 }
 @media (max-width: 23.5rem) {
+  .craft li { grid-template-columns: minmax(0,1fr) }
   .year { font-size: .8125rem }
-  .craft li { grid-template-columns: 4rem minmax(0,1fr) }
+  .independent li { grid-template-columns: 4rem minmax(0,1fr) }
   .contact { gap: 1rem }
   section:last-child { gap: 1rem }
 }
@@ -256,17 +260,20 @@ li { min-width: 0 }
       <p>Design Engineer<span class="city"> in Kuala Lumpur</span></p>
     </div>
     <svg class="monogram" viewBox="0 0 2644 1962" aria-hidden="true"><path fill-rule="evenodd" d="M1570.6 0C1583.19 0 1594.75 6.95831 1600.64 18.085L1900.25 583.699L2610.7 25.4258C2623.83 15.1143 2643.06 24.4633 2643.06 41.1523V834.755C2643.06 847.754 2635.65 859.615 2623.97 865.313L2167.38 1088.02L2603.62 1911.58C2615.62 1934.23 2599.2 1961.5 2573.58 1961.5H1774.38C1761.87 1961.5 1750.36 1954.63 1744.44 1943.61L1688.12 1838.91L1470.44 1427.95L383.617 1958.06C378.975 1960.32 373.877 1961.5 368.712 1961.5H34.0472C8.42232 1961.5 -7.9933 1934.23 4.00129 1911.58L865.311 285.54L740.501 49.915C728.507 27.2708 744.922 0 770.547 0H1570.6ZM459.055 1633.04C440.969 1665.48 480.556 1699.28 509.758 1676.33L1281 1070.3L1033.41 602.897L459.055 1633.04Z"/></svg>
-    <p class="intro">I design and build software, drawing on my background in visual identity and motion. I’m building <strong>Vent</strong> so you can split one payment across multiple accounts.</p>
+    <p class="intro">I design and build interactive software, drawing on my background in brand identity and motion.</p>
   </header>
+
+  <section aria-labelledby="independent">
+    <h2 id="independent">Independent</h2>
+    <ul class="independent">
+      <li><strong>Distle</strong><span>A daily word game where unrelated words score higher.</span></li>
+      <li><strong>Vent</strong><span>A concept for agentic funding of multi-source payments.</span></li>
+    </ul>
+  </section>
 
   <section aria-labelledby="experience">
     <h2 id="experience">Experience</h2>
     <ul class="experience">
-      <li>
-        <strong>Vent</strong>
-        <span class="role">Founder, Design &amp; Engineering</span>
-        <span class="year"><time datetime="2026">2026</time> – Present</span>
-      </li>
       <li>
         <strong>PETRONAS Digital</strong>
         <span class="role">AI, Data &amp; Architecture Intern</span>
@@ -280,22 +287,20 @@ li { min-width: 0 }
     </ul>
   </section>
 
-  <section aria-labelledby="selected-work">
-    <h2 id="selected-work">Selected Work</h2>
-    <ul class="selected">
-      <li><strong>Vent</strong><span>Multi-account payment flow</span></li>
+  <section aria-labelledby="client-work">
+    <h2 id="client-work">Client Work</h2>
+    <ul class="clients">
       <li><strong>Unggul Digdaya Stone</strong><span>Corporate identity system</span></li>
-      <li><strong>Nawasena Cipta Jejaring</strong><span>Corporate profile &amp; communications</span></li>
-      <li><strong>Wangku</strong><span>Personal finance app prototype</span></li>
+      <li><strong>Nawasena Cipta Jejaring</strong><span>Brand strategy &amp; company profile</span></li>
     </ul>
   </section>
 
   <section aria-labelledby="craft">
     <h2 id="craft">Craft</h2>
     <ul class="craft">
-      <li><strong>Codex</strong><span>Reset interaction concept</span></li>
-      <li><strong>Vercel</strong><span>Independent motion study</span></li>
-      <li><strong>SONAR</strong><span>Generative identity study</span></li>
+      <li><strong>Limit Reset</strong><span>Button interaction study</span></li>
+      <li><strong>Mechanical Triangle</strong><span>3D logo animation</span></li>
+      <li><strong>Moth Atlas</strong><span>Generative identity study</span></li>
     </ul>
   </section>
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fcfcfb">
   <title>Akhtar Widodo · Design Engineer</title>
-  <meta name="description" content="Akhtar Widodo, design engineer in Kuala Lumpur. Selected work in product design, brand identity, motion and 3D.">
+  <meta name="description" content="Akhtar Widodo, design engineer in Kuala Lumpur. Experience, selected work and independent studies in product design, brand identity and motion.">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="format-detection" content="telephone=no">
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNTIwIDM1MjAiIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+CiAgPHJlY3Qgd2lkdGg9IjM1MjAiIGhlaWdodD0iMzUyMCIgcng9Ijc5MiIgZmlsbD0iI2ZmZiIvPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQzOCA3NzkpIj4KICAgIDxwYXRoIGQ9Ik0xNTcwLjYgMEMxNTgzLjE5IDAgMTU5NC43NSA2Ljk1ODMxIDE2MDAuNjQgMTguMDg1TDE5MDAuMjUgNTgzLjY5OUwyNjEwLjcgMjUuNDI1OEMyNjIzLjgzIDE1LjExNDMgMjY0My4wNiAyNC40NjMzIDI2NDMuMDYgNDEuMTUyM1Y4MzQuNzU1QzI2NDMuMDYgODQ3Ljc1NCAyNjM1LjY1IDg1OS42MTUgMjYyMy45NyA4NjUuMzEzTDIxNjcuMzggMTA4OC4wMkwyNjAzLjYyIDE5MTEuNThDMjYxNS42MiAxOTM0LjIzIDI1OTkuMiAxOTYxLjUgMjU3My41OCAxOTYxLjVIMTc3NC4zOEMxNzYxLjg3IDE5NjEuNSAxNzUwLjM2IDE5NTQuNjMgMTc0NC40NCAxOTQzLjYxTDE2ODguMTIgMTgzOC45MUwxNDcwLjQ0IDE0MjcuOTVMMzgzLjYxNyAxOTU4LjA2QzM3OC45NzUgMTk2MC4zMiAzNzMuODc3IDE5NjEuNSAzNjguNzEyIDE5NjEuNUgzNC4wNDcyQzguNDIyMzIgMTk2MS41IC03Ljk5MzMgMTkzNC4yMyA0LjAwMTI5IDE5MTEuNThMODY1LjMxMSAyODUuNTRMNzQwLjUwMSA0OS45MTVDNzI4LjUwNyAyNy4yNzA4IDc0NC45MjIgMCA3NzAuNTQ3IDBIMTU3MC42Wk00NTkuMDU1IDE2MzMuMDRDNDQwLjk2OSAxNjY1LjQ4IDQ4MC41NTYgMTY5OS4yOCA1MDkuNzU4IDE2NzYuMzNMMTI4MSAxMDcwLjNMMTAzMy40MSA2MDIuODk3TDQ1OS4wNTUgMTYzMy4wNFoiIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBmaWxsPSIjMDcwYjEwIi8+CiAgPC9nPgo8L3N2Zz4K">
@@ -117,11 +117,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --label: #71716e;
   --rule: #e2e2df;
   --edge: clamp(1.25rem, 6vw, 3.5rem);
-  --column: 6.5rem;
-  --block: clamp(2.25rem, 5.8svh, 4.25rem);
+  --column: 8.25rem;
+  --block: clamp(1.75rem, 5.6svh, 4rem);
   --line: #e8e8e5;
   --row: clamp(.5rem, 1.24svh, .875rem);
-  --top: clamp(3.5rem, 11.75svh, 9rem);
+  --top: clamp(2rem, 11svh, 9rem);
   color-scheme: light;
   background: var(--paper);
   color: var(--text);
@@ -149,11 +149,11 @@ body::after {
   image-rendering: pixelated;
   opacity: .018;
 }
-main { width: min(100%, 39rem); margin-inline: auto }
+main { width: min(100%, 40.5rem); margin-inline: auto }
 header {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
   align-items: center;
-  justify-content: space-between;
   padding-bottom: 1.2rem;
   border-bottom: 1px solid var(--rule);
   line-height: 1.4;
@@ -166,84 +166,76 @@ h2, .year { color: var(--label) }
 section {
   display: grid;
   grid-template-columns: var(--column) minmax(0, 1fr);
-  margin-top: var(--block);
+  margin-top: calc(var(--block) * .58);
 }
 section + section {
   border-top: 1px solid var(--line);
   margin-top: calc(var(--block) / 2);
   padding-top: calc(var(--block) / 2 - 1px);
 }
-.now { max-width: 29em; text-wrap: balance; line-height: 1.57 }
+
+.intro {
+  grid-column: 1 / -1;
+  margin-top: clamp(.875rem, 2.4svh, 1.5rem);
+  text-wrap: pretty;
+}
 ul { list-style: none; padding: 0; display: grid; gap: var(--row) }
-.work li { display: flex; align-items: baseline }
+li { min-width: 0 }
+.experience li { display: flex; align-items: baseline }
 .role::before { content: ", " }
-.year { margin-left: auto; padding-left: .6rem; font-size: .9375rem; white-space: nowrap; font-variant-numeric: tabular-nums }
-.projects li { display: grid; grid-template-columns: 5rem minmax(0, 1fr) }
-.short { display: none }
+.year { margin-left: auto; padding-left: .5rem; font-size: .9375rem; white-space: nowrap; font-variant-numeric: tabular-nums }
+.selected li, .craft li { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr) }
+.craft li { grid-template-columns: 5rem minmax(0, 1fr) }
 .contact { display: flex; flex-wrap: wrap; gap: .5rem 1.625rem }
-@media (max-width: 45rem) {
+@media (min-width: 47.01rem) and (max-height: 800px) {
   :root {
-    --top: clamp(2rem, 6svh, 4rem);
-    --block: clamp(1.25rem, 3.55svh, 2.6rem);
-    --row: clamp(.375rem, 1.2svh, .875rem);
+    --top: clamp(1rem, calc(33svh - 10.5rem), 5rem);
+    --block: clamp(1.25rem, calc(14svh - 4.25rem), 2.75rem);
+    --row: clamp(.25rem, calc(3svh - .9rem), .625rem);
+  }
+  header { padding-bottom: .875rem }
+  .intro { margin-top: .875rem }
+}
+@media (max-width: 47rem) {
+  :root {
+    --top: clamp(1.25rem, 4.2svh, 3.5rem);
+    --block: clamp(1.375rem, 3.3svh, 2.375rem);
+    --row: clamp(.375rem, 1svh, .75rem);
   }
   header { padding-bottom: 1rem }
   .monogram { width: 1.625rem }
   section { display: block }
-  header + section { margin-top: calc(var(--block) * .68) }
-  h2 { margin-bottom: .625rem; color: var(--ink); -webkit-text-stroke: .024em }
-  .work li { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: baseline }
+  h2 { margin-bottom: .5rem; color: var(--ink); -webkit-text-stroke: .024em }
+  .experience li { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: baseline }
   .role { grid-row: 2; grid-column: 1 / -1 }
   .role::before { content: none }
   .year { font-size: .875rem; padding-left: .375rem }
-  .projects li { grid-template-columns: 4.5rem minmax(0,1fr) }
-  .now { text-wrap: pretty }
+  .craft li { grid-template-columns: 4.5rem minmax(0,1fr) }
 }
-@media (max-width: 35rem) {
-  .detail { display: none }
-  .short { display: block }
+@media (max-width: 37rem) {
+  :root { line-height: 1.375 }
+  .selected li { grid-template-columns: minmax(0,1fr) }
+  .intro { margin-top: .875rem }
+  .role, .selected li span, .craft li span { font-size: .9375rem }
+  .contact { gap: .5rem 1.25rem }
+  section:last-child { display: flex; gap: 1.75rem; align-items: baseline; flex-wrap: wrap }
+  section:last-child h2 { margin: 0 }
 }
-@media (max-width: 22.5rem) {
-  .city { display: none }
-  .projects li { grid-template-columns: 4rem minmax(0,1fr) }
-  .projects span { font-size: .9375rem; line-height: 1.6 }
-}
-@media (max-height: 760px) {
-  :root { --block: clamp(1rem, 2.95svh, 1.45rem); --row: .375rem; --top: 3.8svh }
-  header { padding-bottom: .75rem }
+@media (max-width: 37rem) and (max-height: 860px) {
+  :root { --block: 1.375rem; --row: .375rem; --top: 1.5rem }
+  body {padding-bottom: max(1rem, env(safe-area-inset-bottom))}
   h2 { margin-bottom: .375rem }
+  header { padding-bottom: .75rem }
 }
-@media (min-width: 45.01rem) and (min-height: 620px) and (max-height: 760px) {
-  :root { --block: 5.3svh; --row: 1.15svh; --top: 10svh }
-  h2 { margin-bottom: 0 }
-}
-@media (max-height: 640px) {
-  :root { --block: 1rem; --row: .25rem; --top: 1.1rem }
-  body { padding-bottom: max(.875rem, env(safe-area-inset-bottom)) }
-  header { padding-bottom: .5rem }
-  h2 { margin-bottom: .25rem }
+@media (max-width: 23.5rem) {
+  .year { font-size: .8125rem }
+  .craft li { grid-template-columns: 4rem minmax(0,1fr) }
+  .contact { gap: 1rem }
+  section:last-child { gap: 1rem }
 }
 @media print {
   body { padding: 0 }
   body::after { display: none }
-}
-
-@media (max-height: 670px) and (max-width: 45rem) {
-  :root { --block: 1.05rem; --top: 1.15rem; --row: .3rem }
-  header { padding-bottom: .625rem }
-  body { line-height: 1.375; padding-bottom: max(.75rem, env(safe-area-inset-bottom)) }
-  .now { line-height: 1.43 }
-  h2 { margin-bottom: .35rem }
-}
-@media (max-height: 590px) and (max-width: 45rem) {
-  :root { --row: .2rem; --block: .8rem; --top: .9rem }
-  .projects span { line-height: inherit }
-  .contact { gap: 1.25rem }
-  section:last-child { display: flex; gap: 1.5rem; align-items: baseline }
-  body { line-height:1.31 }
-  .work { gap: .25rem }
-  .now { line-height: 1.375 }
-  h2 { margin-bottom: .2rem }
 }
 </style>
   <script>(()=>{
@@ -264,25 +256,21 @@ ul { list-style: none; padding: 0; display: grid; gap: var(--row) }
       <p>Design Engineer<span class="city"> in Kuala Lumpur</span></p>
     </div>
     <svg class="monogram" viewBox="0 0 2644 1962" aria-hidden="true"><path fill-rule="evenodd" d="M1570.6 0C1583.19 0 1594.75 6.95831 1600.64 18.085L1900.25 583.699L2610.7 25.4258C2623.83 15.1143 2643.06 24.4633 2643.06 41.1523V834.755C2643.06 847.754 2635.65 859.615 2623.97 865.313L2167.38 1088.02L2603.62 1911.58C2615.62 1934.23 2599.2 1961.5 2573.58 1961.5H1774.38C1761.87 1961.5 1750.36 1954.63 1744.44 1943.61L1688.12 1838.91L1470.44 1427.95L383.617 1958.06C378.975 1960.32 373.877 1961.5 368.712 1961.5H34.0472C8.42232 1961.5 -7.9933 1934.23 4.00129 1911.58L865.311 285.54L740.501 49.915C728.507 27.2708 744.922 0 770.547 0H1570.6ZM459.055 1633.04C440.969 1665.48 480.556 1699.28 509.758 1676.33L1281 1070.3L1033.41 602.897L459.055 1633.04Z"/></svg>
+    <p class="intro">I design and build software, drawing on my background in visual identity and motion. I’m building <strong>Vent</strong> so you can split one payment across multiple accounts.</p>
   </header>
 
-  <section aria-labelledby="now">
-    <h2 id="now">Now</h2>
-    <p class="now">I’m building <strong>Vent</strong> so you can split one payment across multiple accounts.</p>
-  </section>
-
-  <section aria-labelledby="work">
-    <h2 id="work">Work</h2>
-    <ul class="work">
+  <section aria-labelledby="experience">
+    <h2 id="experience">Experience</h2>
+    <ul class="experience">
+      <li>
+        <strong>Vent</strong>
+        <span class="role">Founder, Design &amp; Engineering</span>
+        <span class="year"><time datetime="2026">2026</time> – Present</span>
+      </li>
       <li>
         <strong>PETRONAS Digital</strong>
         <span class="role">AI, Data &amp; Architecture Intern</span>
         <span class="year"><time datetime="2026-09">2026</time> – Present</span>
-      </li>
-      <li>
-        <strong>Unggul Digdaya Stone</strong>
-        <span class="role">Brand Identity Specialist</span>
-        <time class="year" datetime="2026">2026</time>
       </li>
       <li>
         <strong>180 Degrees Consulting ITS</strong>
@@ -292,20 +280,27 @@ ul { list-style: none; padding: 0; display: grid; gap: var(--row) }
     </ul>
   </section>
 
-  <section aria-labelledby="projects">
-    <h2 id="projects">Projects</h2>
-    <ul class="projects">
-      <li><strong>Vercel</strong><span class="detail">Mechanical logo animation, independent study</span><span class="short">Independent motion study</span></li>
-      <li><strong>Sonar</strong><span class="detail">Moth-inspired identity system for an AI lab concept</span><span class="short">AI lab identity concept</span></li>
-      <li><strong>Class V</strong><span class="detail">CGI short film on whitewater kayaking</span><span class="short">Whitewater kayaking in CGI</span></li>
-      <li><strong>Coil</strong><span class="detail">Identity and dashboard for a trading platform</span><span class="short">Trading platform design</span></li>
-      <li><strong>Acnode</strong><span>Product launch film</span></li>
-      <li><strong>Vessel</strong><span class="detail">Industrial design and 3D visualization</span><span class="short">3D product design</span></li>
+  <section aria-labelledby="selected-work">
+    <h2 id="selected-work">Selected Work</h2>
+    <ul class="selected">
+      <li><strong>Vent</strong><span>Multi-account payment flow</span></li>
+      <li><strong>Unggul Digdaya Stone</strong><span>Corporate identity system</span></li>
+      <li><strong>Nawasena Cipta Jejaring</strong><span>Corporate profile &amp; communications</span></li>
+      <li><strong>Wangku</strong><span>Personal finance app prototype</span></li>
     </ul>
   </section>
 
-  <section aria-labelledby="contact">
-    <h2 id="contact">Contact</h2>
+  <section aria-labelledby="craft">
+    <h2 id="craft">Craft</h2>
+    <ul class="craft">
+      <li><strong>Codex</strong><span>Reset interaction concept</span></li>
+      <li><strong>Vercel</strong><span>Independent motion study</span></li>
+      <li><strong>SONAR</strong><span>Generative identity study</span></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="elsewhere">
+    <h2 id="elsewhere">Elsewhere</h2>
     <ul class="contact">
       <li>Email</li>
       <li>LinkedIn</li>

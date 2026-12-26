@@ -468,11 +468,16 @@ body[data-view=work] header{visibility:hidden;opacity:0;transition:opacity .18s,
 .sl .record.pressed{opacity:1}
 .sl .cov{position:relative;display:block;width:100%;height:100%;filter:drop-shadow(12px 6px 13px #0008)}
 .sl .disc{position:absolute;inset:2.2%;transition:transform .67s cubic-bezier(.2,.72,.19,1)}
-.sl .disc img{width:100%;display:block;transition:transform .84s cubic-bezier(.19,.76,.23,1)}
+.sl .disc :is(img,.night-sky){width:100%;display:block;transition:transform .84s cubic-bezier(.19,.76,.23,1)}
 .sl .disc:after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 19deg,transparent,#ffe1c349 29deg,transparent 45deg,transparent 175deg,#dbe0ff50 209deg,transparent 225deg);mask-image:radial-gradient(closest-side,transparent 33%,#000 36%)}
 /* The colour follows each pressing as the catalogue is filtered or sorted.
    Keep the grooves on the rotating layer and the reflections above it. */
 .sl .disc[data-vinyl]{isolation:isolate}
+.sl .disc[data-vinyl="distle"] img{filter:url(#distle-vinyl)}
+.sl .disc .night-sky{position:absolute;inset:0;pointer-events:none;height:100%}
+.sl .disc[data-vinyl="distle"]:after{
+ background:conic-gradient(from 19deg,transparent,#b2d8ff46 29deg,transparent 45deg,transparent 175deg,#c7c6ff4d 209deg,transparent 225deg)
+}
 .sl .disc[data-vinyl="vent"] img{filter:url(#vent-vinyl)}
 .sl .disc[data-vinyl="red-cage"] img{filter:url(#cage-vinyl)}
 .sl .disc[data-vinyl]:before{
@@ -499,17 +504,17 @@ body[data-view=work] header{visibility:hidden;opacity:0;transition:opacity .18s,
 .sl .nm a:hover svg{transform:translate(3px,-3px)}
 .sl .sq:focus-within .nm span,.sl .record[aria-pressed=true]+.nm span{max-height:3em;opacity:1;transform:none}
 .sl .record[aria-pressed=true] .disc,.sl .sq:has(:focus-visible) .disc{transform:translateX(28%)}
-.sl .record[aria-pressed=true] .disc img,.sl .sq:has(:focus-visible) .disc img{transform:rotate(41deg)}
+.sl .record[aria-pressed=true] .disc :is(img,.night-sky),.sl .sq:has(:focus-visible) .disc :is(img,.night-sky){transform:rotate(41deg)}
 @media(hover:hover) and (pointer:fine){
  .sl.can-hover .it:hover .disc{transform:translateX(28%)}
- .sl.can-hover .it:hover .disc img{transform:rotate(41deg)}
+ .sl.can-hover .it:hover .disc :is(img,.night-sky){transform:rotate(41deg)}
 }
 @media(max-width:560px){
  #sheet.sl #grid{grid-template-columns:minmax(0,1fr);gap:36px}
  .sl .sq{margin:0 20% 0 3%}
  .sl .nm{font-size:17px}
 }
-@media(prefers-reduced-motion:reduce){.sl .record,.sl .disc,.sl .disc img{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.sl .record,.sl .disc,.sl .disc :is(img,.night-sky){transition:none!important}}
 
 /* Keep all three sleeves together, with space reserved for each extended LP. */
 #sheet.sl{display:flex;flex-direction:column;padding:calc(64px + env(safe-area-inset-top,0px)) max(5vw,20px) calc(64px + env(safe-area-inset-bottom,0px))}
@@ -607,6 +612,14 @@ body[data-view=work] header{visibility:hidden;opacity:0;transition:opacity .18s,
 <body data-view="">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
  <defs>
+  <filter id="distle-vinyl" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+   <feColorMatrix values=".16 .79 .05 0 0   .16 .79 .05 0 0   .16 .79 .05 0 0   0 0 0 1 0"/>
+   <feComponentTransfer>
+    <feFuncR type="table" tableValues=".022 .048 .11 .215 .32 .37 .57 .88 1"/>
+    <feFuncG type="table" tableValues=".024 .056 .13 .23 .34 .54 .76 .90 1"/>
+    <feFuncB type="table" tableValues=".072 .17 .34 .57 .76 .94 1 1 1"/>
+   </feComponentTransfer>
+  </filter>
   <filter id="vent-vinyl" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
    <feColorMatrix values=".9 .1 0 0 0   .9 .1 0 0 0   .9 .1 0 0 0   0 0 0 1 0"/>
    <feComponentTransfer>
@@ -802,10 +815,67 @@ function orbitPicture(cv){
     }
     g.restore()
   }
+  // The existing CRT clock drives both channels and the changeover.
+  // Store one field, including any interrupted retune, at the tube's native resolution.
+  let memory=null,retune=-1;
+  function capture(t){
+    if(!memory){
+      const buffer=document.createElement('canvas');
+      buffer.width=cv.width;buffer.height=cv.height;
+      memory=buffer.getContext('2d',{alpha:false});
+    }
+    if(!memory)return;
+    memory.drawImage(cv,0,0);
+    retune=t;
+  }
+  function tuneFrame(t){
+    const u=(t-retune)/.66;
+    if(u>=1||calm.matches){retune=-1;return}
+    if(retune<0)return;
+    const w=cv.width,h=cv.height,opening=u>=.34;
+    const shut=smooth(u,.025,.34),spread=smooth(u,.34,.825);
+    const pinch=shut-spread;
+    const strength=shut*(1-smooth(u,.34,.96));
+    const rebound=sin(Math.PI*smooth(u,.825,1))*.024;
+    const height=h*(1-.989*pinch+rebound),top=(h-height)*.5;
+    // The old picture folds down. At the narrowest line the other live
+    // channel takes over, with a little vertical overshoot as sync locks.
+    if(opening)memory.drawImage(cv,0,0);
+    g.save();g.resetTransform();g.globalCompositeOperation='source-over';
+    g.globalAlpha=1;g.fillStyle='#020513';g.fillRect(0,0,w,h);
+    const wave=sin(2*Math.PI*u),skew=wave*pinch*w*.047;
+    const width=w*(1+.14*pinch);
+    const left=(w-width)*.5;
+    g.transform(1,0,skew/height,1,left-skew*.5,top);
+    g.drawImage(memory.canvas,0,0,width,height);
+    g.globalCompositeOperation='lighter';
+    // Short delayed echoes stay registered with the picture, inside the bezel.
+    const trail=strength*w*.061;
+    for(let j=1;j<=3;j++){
+      g.globalAlpha=strength*.19/j;
+      g.drawImage(memory.canvas,-trail*j,0,width,height);
+      g.drawImage(memory.canvas,trail*j,0,width,height)
+    }
+    g.resetTransform();
+    const edge=Math.min(h*.5,height*.5);
+    const flare=sin(Math.PI*smooth(u,.13,.56));
+    for(const sign of [-1,1]){
+      const y=h*.5+sign*edge;
+      g.save();g.translate(w*.5,y);g.scale(1,10+strength*28);
+      g.globalAlpha=Math.min(.86,.58*strength+.29*flare);g.fillStyle=beam;
+      g.fillRect(-w*.5,-1,w,2);g.restore();
+      g.fillStyle='#74dfff';g.globalAlpha=.74*strength;
+      g.fillRect(0,y-.7,w,1.4);
+      g.globalAlpha=.2*strength;g.fillRect(0,y-sign*(4+11*spread),w,1)
+    }
+    g.restore()
+  }
+  draw.capture=capture;
+  draw.cancelTune=()=>{retune=-1};
   function draw(t,into=0,variant=0){
     if(last===t&&lastIn===into&&alt===variant&&t!==0)return;
     last=t;alt=variant;lastIn=into;
-    if(variant===1&&!into){telecast(t,variant);return}
+    if(variant===1&&!into){telecast(t,variant);if(retune>=0)tuneFrame(t);return}
     const w=cv.width,h=cv.height,settle=smooth(into,0,.39),retract=smooth(into,.19,.458);
     const lift=smooth(into,.403,.633);
     if(variant===1)telecast(t,variant);
@@ -873,7 +943,7 @@ function orbitPicture(cv){
       g.fillStyle=beam;g.globalAlpha=smooth(into,.22,.41)*(1-.34*lift);g.fillRect(0,-1,720,2);g.restore()
     }
     g.restore();
-    if(!variant&&!into)raster(t)
+    if(!variant&&!into){raster(t);if(retune>=0)tuneFrame(t)}
   }
   draw.charge=charge;
   return draw
@@ -1003,6 +1073,7 @@ const game=(()=>{
     }
   }
   function step(dt,t,phase,busy=false){
+    if(phase!==0||calm.matches||moving)draw.cancelTune();
     if(prev===1&&phase===1||phase<0){prev=phase;return}
     if(prev!==phase){
       if(!motion||phase===0||phase===1){
@@ -1015,8 +1086,8 @@ const game=(()=>{
     }
     if(phase<1){
       if(style!==target){
+        if(!calm.matches&&!phase&&!moving)draw.capture(t);
         style=target;old=-1;
-        if(!calm.matches&&!phase)signal.animate([{opacity:.25},{opacity:1}],{duration:300,easing:'ease-out'});
       }
       const interval=bagTime>0?1/30:1/60;
       if(phase>0){
@@ -1029,7 +1100,7 @@ const game=(()=>{
     }
     prev=phase;
   }
-  return{cv,step,scan,charge:draw.charge,tune:draw.tune,get k(){return k},stops:STOP,first,jump,can:()=>true,go:d=>select(choice(d)),get busy(){return prev>0&&prev<1},
+  return{cv,step,scan,cancelTune:draw.cancelTune,charge:draw.charge,tune:draw.tune,get k(){return k},stops:STOP,first,jump,can:()=>true,go:d=>select(choice(d)),get busy(){return prev>0&&prev<1},
     set say(f){said=f},open(){on=true;page=[0,3,6];select(0);prev=-2},close(){on=false;panel.inert=true;prev=-2},
     change(){target=1-target;old=-1},get variant(){return target}
   }
@@ -1222,19 +1293,49 @@ function booksDom(){
 
 /* Record sleeves and the gallery lift */
 const SHELF={product:{t:'Product',k:'sl',items:[
-  {t:'Distle',d:'A daily word association game',g:'Games',u:'https://distle.io'},
+  {t:'Distle',vinyl:'distle',d:'A daily word association game',g:'Games',u:'https://distle.io'},
   {t:'Vent',vinyl:'vent',d:'One payment, multiple accounts',g:'Startups',u:'https://tapvent.com'},
   {t:'RED CAGE',vinyl:'red-cage',d:'Globe of Death. It gets crowded.',status:'In development',g:'Games',u:'https://redcage.io'}]},
  work:{t:'Work',k:'lf',tabs:['All','Brand','Motion','Interface'],items:[
   {t:'Sonar',d:'Brand identity system',g:'Brand'},{t:'Motion studies',d:'3D brand motion in Blender',g:'Motion'},{t:'Level',d:'Interactive catalogue',g:'Interface'},{t:'Wangku',d:'App design',g:'Interface'},{t:'Mandiri dashboard',d:'Data interface',g:'Interface'},{},{},{}]}};
 let sheet='',sk=0;
+// A fixed sky printed on the label. The stars travel with the grooves,
+// independently of the specular streak on the stationary glass.
+function distleLabel(){
+  let seed=274;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const dust=['','',''];
+  for(let i=0;i<510;i++){
+    const a=rand()*2*Math.PI,r=i<310?12+84*Math.sqrt(rand()):111+196*Math.sqrt(rand());
+    const x=Math.round(r*Math.cos(a)),y=Math.round(r*Math.sin(a));
+    const band=Math.abs(.49*x+y+12*Math.sin(.041*x));
+    if(i<310&&band>12+rand()*27&&rand()<.66)continue;
+    const n=i<310?rand()<.13?3:2:rand()<.16?3:1;
+    const ink=rand()<.17?2:rand()<.38?1:0;
+    dust[ink]+='M'+x+' '+y+'h'+n+'v'+n+'h-'+n+'z'
+  }
+  return `<svg class="night-sky" viewBox="-320 -320 640 640" aria-hidden="true">
+    <defs>
+      <radialGradient id="distle-cloud" gradientTransform="rotate(-27 .5 .5) translate(0 .34) scale(1 .32)">
+        <stop stop-color="#7797df"/><stop offset=".32" stop-color="#515caa"/>
+        <stop offset=".71" stop-color="#2c3169"/><stop offset="1" stop-color="#141635"/>
+      </radialGradient>
+      <path id="distle-spark" d="M-2-9H2V-4H4V-2H9V2H4V4H2V9H-2V4H-4V2H-9V-2H-4V-4H-2Z"/>
+    </defs>
+    <path fill="url(#distle-cloud)" fill-rule="evenodd" d="M-105 0a105 105 0 1 0 210 0a105 105 0 1 0-210 0M-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0"/>
+    <g fill="none" stroke="#f7cd7c"><circle r="100" opacity=".78" stroke-width="2"/><circle r="10" stroke-width="2.5"/></g>
+    <path d="${dust[0]}" fill="#9cd6ff" opacity=".8"/><path d="${dust[1]}" fill="#fbffff"/><path d="${dust[2]}" fill="#ffda82"/>
+    <g fill="#ffdc89"><use href="#distle-spark" x="52" y="-36"/><use href="#distle-spark" transform="translate(-39 43) scale(.67)"/></g>
+    <g fill="#ebf8ff"><use href="#distle-spark" transform="translate(-61 -20) scale(.63)"/><use href="#distle-spark" transform="translate(23 60) scale(.48)"/><use href="#distle-spark" transform="translate(-9 -69) scale(.47)"/></g>
+  </svg>`
+}
 const card=(q,i)=>{
   const label=q.u?`<a href="${q.u}" target="_blank" rel="noopener noreferrer"><b>${q.t}${GO}</b></a>`:`<b>${q.t}</b>`;
   return `<li class="in" data-kind="${q.g}" style="--j:${i}">
     <div class="it">
       <div class="sq">
         <button class="record" aria-label="Show ${q.t} vinyl" aria-pressed="false">
-          <span class="disc"${q.vinyl?` data-vinyl="${q.vinyl}"`:''}><img decoding="async" src="press-${i}-a.webp?v=ebd352b7f305" alt=""></span>
+          <span class="disc"${q.vinyl?` data-vinyl="${q.vinyl}"`:''}><img decoding="async" src="press-${i}-a.webp?v=ebd352b7f305" alt="">${q.vinyl==='distle'?distleLabel():''}</span>
           <img class="cov" decoding="async" src="s_none.webp?v=ebd352b7f305" alt="">
         </button>
         <div class="nm">${label}<span>${q.d}</span>${q.status?`<span><small>${q.status}</small></span>`:''}</div>
@@ -2412,6 +2513,7 @@ async function switchChannel(){
   game.change();channelLabel();wake()
 }
 function power(off){
+  game.cancelTune();
   tunePending=false;++tuneSequence;
   folded=off;document.body.classList.toggle('offair',off);
   latch.title=(off?'Open':'Fold')+' CRT (F)';

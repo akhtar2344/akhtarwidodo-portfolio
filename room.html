@@ -9,7 +9,7 @@
 <link rel="icon" href="/aw-favicon.svg?v=ebd352b7f305" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/aw-apple-touch-icon.png?v=ebd352b7f305" sizes="180x180">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta name="revision" content="170bb36bb84e">
+<meta name="revision" content="16b05eb9df87">
 <meta name="theme-color" content="#0d0914">
 <link rel="preload" as="image" href="p-portrait.webp?v=ebd352b7f305" media="(max-aspect-ratio:74/100)" fetchpriority="high">
 <link rel="preload" as="image" href="p-interior.webp?v=ebd352b7f305" fetchpriority="high">
@@ -507,25 +507,75 @@ body[data-view=work] header{visibility:hidden;opacity:0;transition:opacity .18s,
 @media(prefers-reduced-motion:reduce){#sheet.sl .it{transition:none}}
 
 
-#sheet.sl #shH{flex-direction:column;align-items:center;gap:clamp(8px,1.8vh,22px);padding-bottom:clamp(22px,3.8vh,46px)}
-#sheet.sl #tabs{font-size:clamp(14px,1.05vw,17px);gap:clamp(14px,2vw,26px);align-items:center;overflow:visible}
-#tabs [role=group]{display:flex;gap:clamp(14px,2vw,26px)}
-#tabs button{position:relative}
-#tabs button:after{content:"";position:absolute;inset:auto 0 6px;height:1px;background:currentColor;opacity:0;transform:scaleX(.45);transition:transform .3s var(--e),opacity .22s}
-#tabs [aria-pressed=true]:after{transform:none;opacity:.65}
-#tabs label{display:flex;align-items:center;position:relative;gap:clamp(14px,2vw,26px);color:#d5c6b6}
-#tabs label:before{content:"";height:14px;width:1px;background:currentColor;opacity:.28}
-#tabs select{font:inherit;appearance:none;color:inherit;cursor:pointer;background:none;border:0;padding:0 18px 0 0;height:44px}
-#tabs label svg{position:absolute;right:0;pointer-events:none}
-#tabs option{color:#f5e8dc;background:#271e22}
-#tabs :focus-visible{box-shadow:0 1px currentColor}
+/* Record catalogue and service track list */
+#sheet.sl [hidden]{display:none!important}
+#sheet.sl{
+ --space:clamp(20px,3.3vw,64px);
+ --rule:rgba(252,235,203,.15)
+}
+#sheet.sl #shH{flex-direction:column;align-items:center;gap:clamp(8px,1.8vh,22px);padding-bottom:clamp(22px,3.8vh,46px);position:relative;z-index:2}
+#sheet.sl #shT{display:flex;align-items:center;gap:.33em;overflow:visible;font-size:clamp(29px,min(7.95vw,6.8vh),65px);padding:0;margin:0}
+#shT button{height:1.3em;letter-spacing:inherit;color:#c3ab9b9c;transition:color .32s ease}
+#shT button[aria-pressed=true]{color:var(--cream)}
+#shT i{width:1px;height:.87em;transform:rotate(18deg);background:var(--cream);opacity:.25}
+#sheet.sl #tabs{--step:clamp(16px,2vw,26px);font-size:clamp(14px,1.05vw,17px);gap:var(--step);align-items:center;overflow:visible}
+#tabs .kinds,.sorting,#sortTrigger{display:flex;align-items:center;gap:var(--step)}
+.kinds button{position:relative}
+.kinds button:after{content:"";position:absolute;inset:auto 0 6px;height:1px;background:currentColor;opacity:0;transform:scaleX(.45);transition:transform .3s var(--e),opacity .22s}
+.kinds [aria-pressed=true]:after{transform:none;opacity:.65}
+.sorting{position:relative}
+.sorting:before{content:"";height:14px;width:1px;background:var(--cream);opacity:.28}
+#tabs #sortTrigger{gap:8px;min-width:5.8em;justify-content:space-between;color:#dbccbc}
+#sortTrigger svg{transition:transform .3s var(--e)}
+#sortTrigger[aria-expanded=true] svg{transform:rotate(180deg)}
+#sortList{position:absolute;top:100%;right:-12px;width:9em;padding:5px;background:linear-gradient(155deg,#382d31f7,#211a21fa);box-shadow:0 10px 28px #09050944,inset 0 1px #ffe8cf12;border:1px solid var(--rule);border-radius:12px;transform-origin:top right}
+#sortList button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 .85em;border-radius:7px;color:#d4c1b2}
+#sortList [aria-pressed=true]{color:var(--cream);background:#ffeed70a}
+#sortList [aria-pressed=true]:after{content:"";width:.6em;height:.32em;border:solid;border-width:0 0 1.5px 1.5px;transform:translateY(-2px) rotate(-45deg)}
+#tabs button:focus-visible,#shT button:focus-visible,#offerings a:focus-visible{box-shadow:0 1px currentColor}
+#offerings{
+ width:min(100%,790px);margin:0 auto auto;flex:none;counter-reset:track;
+ min-height:clamp(212px,32vh,350px)
+}
+#offerings li{counter-increment:track;border-top:1px solid var(--rule)}
+#offerings li:last-child{border-bottom:1px solid var(--rule)}
+#offerings a{
+ display:grid;align-items:center;grid-template-columns:2.3em 1fr 1.6fr auto;gap:1em;text-decoration:none;
+ min-height:clamp(53px,8vh,87px);padding:10px 4px;color:#f4e7da;font-size:clamp(14px,1.17vw,18px)
+}
+#offerings a:before{content:counter(track,decimal-leading-zero);font-size:.78em;letter-spacing:.06em;opacity:.56;font-variant-numeric:tabular-nums}
+#offerings b{font-weight:500;font-size:1.25em;letter-spacing:-.034em}
+#offerings span{color:#bfada2;font-weight:400;letter-spacing:-.015em}
+#offerings a:after{content:"";width:18px;height:18px;background:currentColor;opacity:.73;transition:transform .3s var(--e);
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 4h16v12H2zM2 5l8 6 8-6' fill='none' stroke='black' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+@media(hover:hover){
+ #shT button:hover{color:#f6e3c6}
+ #tabs button:hover,#offerings a:hover{color:var(--cream)}
+ #sortList button:hover{background:#ffeed713}
+ #offerings a:hover:after{transform:translateY(-2px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #sortList{animation:sort-in .24s var(--e)}
+ @keyframes sort-in{from{transform:scale(.96) translateY(-3px);opacity:0}}
+}
 @media(min-width:761px){
- #sheet.sl #grid{display:flex;flex-wrap:wrap;justify-content:center;--space:clamp(20px,3.3vw,64px);gap:42px var(--space)}
+ #sheet.sl #grid{display:flex;flex-wrap:wrap;justify-content:center;gap:42px var(--space)}
  #sheet.sl #grid li{width:calc((100% - 2 * var(--space)) / 3 - .1px)}
 }
+@media(max-width:760px){
+ #sheet.sl #shH{margin-top:0}
+ #sheet.sl #shT{font-size:clamp(28px,8.2vw,42px)}
+ #shT button{min-height:44px}
+ #offerings{width:min(100%,410px)}
+ #offerings a{grid-template-columns:1.7em 1fr auto;gap:1px .65em;min-height:82px}
+ #offerings a:before{grid-row:1/3}
+ #offerings a:after{grid-column:3;grid-row:1/3}
+ #offerings b{align-self:end}
+ #offerings span{grid-column:2;align-self:start;font-size:.94em}
+}
 @media(max-width:355px){
- #sheet.sl #tabs{font-size:13px}
- #sheet.sl #tabs,#tabs label,#tabs [role=group]{gap:10px}
+ #sheet.sl #tabs{--step:10px;font-size:13px}
+ #sheet.sl #shT{font-size:8vw}
 }
 </style>
 </head>
@@ -554,7 +604,53 @@ body[data-view=work] header{visibility:hidden;opacity:0;transition:opacity .18s,
 <div class="shade t"></div><div class="shade b"></div>
 <header><button id="home" aria-label="Back to index"><svg viewBox="0 0 2644 1962" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1570.6 0C1583.19 0 1594.75 6.95831 1600.64 18.085L1900.25 583.699L2610.7 25.4258C2623.83 15.1143 2643.06 24.4633 2643.06 41.1523V834.755C2643.06 847.754 2635.65 859.615 2623.97 865.313L2167.38 1088.02L2603.62 1911.58C2615.62 1934.23 2599.2 1961.5 2573.58 1961.5H1774.38C1761.87 1961.5 1750.36 1954.63 1744.44 1943.61L1688.12 1838.91L1470.44 1427.95L383.617 1958.06C378.975 1960.32 373.877 1961.5 368.712 1961.5H34.0472C8.42232 1961.5 -7.9933 1934.23 4.00129 1911.58L865.311 285.54L740.501 49.915C728.507 27.2708 744.922 0 770.547 0H1570.6ZM459.055 1633.04C440.969 1665.48 480.556 1699.28 509.758 1676.33L1281 1070.3L1033.41 602.897L459.055 1633.04Z"/></svg></button><button id="cbtn" aria-label="Contact">Contact</button></header>
 
-<section id="sheet" aria-labelledby="shT"><div id="shH"><h2 id="shT"><span>Product</span></h2><div id="tabs"></div></div><ul id="grid"></ul></section>
+<section id="sheet" aria-label="Products and services">
+  <div id="shH">
+    <h2 id="shT">
+      <button aria-controls="grid" aria-pressed="true">Products</button>
+      <i aria-hidden="true"></i>
+      <button aria-controls="offerings" aria-pressed="false">Services</button>
+    </h2>
+    <div id="tabs">
+      <div class="kinds" role="group" aria-label="Filter products"></div>
+      <div class="sorting">
+        <button id="sortTrigger" aria-expanded="false" aria-controls="sortList" aria-label="Sort by Featured">
+          <span>Featured</span>
+          <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+        <div id="sortList" role="group" aria-label="Sort by" hidden>
+          <button data-order="featured" aria-pressed="true">Featured</button>
+          <button data-order="asc" aria-pressed="false">A–Z</button>
+          <button data-order="desc" aria-pressed="false">Z–A</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul id="grid" aria-label="Products" aria-live="polite"></ul>
+  <ul id="offerings" aria-label="Services" aria-live="polite" hidden>
+    <li data-kind="Motion">
+      <a href="mailto:Akhtar_26001023@utp.edu.my?subject=Launch%20film" aria-label="Email Akhtar about launch films">
+        <b>Launch films</b><span>Product reveals and feature demos</span>
+      </a>
+    </li>
+    <li data-kind="Motion">
+      <a href="mailto:Akhtar_26001023@utp.edu.my?subject=Brand%20bumper" aria-label="Email Akhtar about brand bumpers">
+        <b>Brand bumpers</b><span>Short animated intros and outros</span>
+      </a>
+    </li>
+    <li data-kind="Motion">
+      <a href="mailto:Akhtar_26001023@utp.edu.my?subject=3D%20animation" aria-label="Email Akhtar about 3D animation">
+        <b>3D animation</b><span>Product shots and seamless loops</span>
+      </a>
+    </li>
+    <li data-kind="Posters">
+      <a href="mailto:Akhtar_26001023@utp.edu.my?subject=Poster%20design" aria-label="Email Akhtar about posters">
+        <b>Posters</b><span>Print and digital campaigns</span>
+      </a>
+    </li>
+  </ul>
+</section>
+
 
 <section class="sr" id="abouttext" aria-label="About"><p id="live" aria-live="polite"></p></section>
 <nav aria-label="Rooms"></nav>
@@ -1105,49 +1201,100 @@ const card=(q,i)=>{
       </div>
     </div></li>`
 };
-// Reuse the prepared sleeves, including their decoded covers and pointer handlers.
-function bindProductFilters(grid){
-  const controls=$('#tabs'),all=[...grid.children];
-  let category='All';
-  controls.innerHTML='<div role="group" aria-label="Filter products"></div>'+
-    '<label><select aria-label="Sort products"><option value="featured">Featured</option><option value="asc">A–Z</option><option value="desc">Z–A</option></select>'+
-    '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></label>';
-  const group=controls.firstElementChild,order=controls.querySelector('select');
-  const name=row=>row.querySelector('.nm b').textContent;
-  grid.setAttribute('aria-live','polite');
-  function update(){
-    tuckRecords();
-    const rows=all.filter(row=>category==='All'||row.dataset.kind===category);
-    if(order.value!=='featured'){
-      const dir=order.value==='asc'?1:-1;
+// Keep the two catalogues independent. Reorder existing sleeves so each
+// product keeps its own vinyl, preloaded artwork and pointer handlers.
+function bindProductFilters(){
+  const kinds=$('#tabs .kinds'),sort=$('#sortTrigger'),menu=$('#sortList');
+  const panels=$$('#shT button').map(button=>{
+    const list=document.getElementById(button.getAttribute('aria-controls'));
+    return {button,list,items:[...list.children],category:'All',order:'featured'};
+  });
+  let active=panels[0];
+  const pressed=(button,on)=>button.setAttribute('aria-pressed',String(on));
+  const name=row=>row.querySelector('b').textContent;
+  function close(restore=false){
+    if(menu.hidden)return;
+    menu.hidden=true;sort.setAttribute('aria-expanded','false');
+    if(restore)sort.focus({preventScroll:true});
+  }
+  function render(animate=true){
+    const {items,list,category,order}=active;
+    const rows=items.filter(row=>category==='All'||row.dataset.kind===category);
+    if(order!=='featured'){
+      const dir=order==='asc'?1:-1;
       rows.sort((a,b)=>dir*name(a).localeCompare(name(b),'en',{numeric:true}));
     }
-    for(const b of group.children)b.setAttribute('aria-pressed',String(b.textContent===category));
-    grid.replaceChildren(...rows);
+    for(const button of kinds.children)pressed(button,button.textContent===category);
+    for(const button of menu.children){
+      const on=button.dataset.order===order;
+      pressed(button,on);
+      if(on){
+        sort.firstElementChild.textContent=button.textContent;
+        sort.setAttribute('aria-label','Sort by '+button.textContent);
+      }
+    }
+    if(!animate)return;
+    tuckRecords();
+    list.replaceChildren(...rows);
     if(!calm.matches)rows.forEach((row,i)=>{
       row.getAnimations().forEach(a=>a.cancel());
-      row.animate([{opacity:.45,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
-        {duration:290,delay:i*32,fill:'backwards',easing:'cubic-bezier(.2,.72,.19,1)'});
+      row.animate([{opacity:.35,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
+        {duration:290,delay:Math.min(i,6)*32,fill:'backwards',easing:'cubic-bezier(.2,.72,.19,1)'});
     });
   }
-  for(const kind of ['All',...new Set(all.map(row=>row.dataset.kind))]){
-    const button=document.createElement('button');
-    button.textContent=kind;
-    button.setAttribute('aria-pressed',String(kind===category));
-    button.onclick=()=>{if(kind!==category){category=kind;update()}};
-    group.append(button);
+  function selectPanel(panel,animate=true){
+    close();
+    active=panel;
+    for(const p of panels){
+      pressed(p.button,p===active);
+      p.list.hidden=p!==active;
+    }
+    kinds.setAttribute('aria-label','Filter '+panel.button.textContent.toLowerCase());
+    kinds.replaceChildren();
+    for(const kind of ['All',...new Set(panel.items.map(row=>row.dataset.kind))]){
+      const button=document.createElement('button');
+      button.textContent=kind;
+      button.onclick=()=>{
+        if(kind!==active.category){active.category=kind;render()}
+      };
+      kinds.append(button);
+    }
+    render(animate);
   }
-  order.onchange=update;
+  for(const panel of panels)panel.button.onclick=()=>{if(panel!==active)selectPanel(panel)};
+  sort.onclick=()=>{
+    if(!menu.hidden){close(true);return}
+    menu.hidden=false;sort.setAttribute('aria-expanded','true');
+    menu.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  };
+  for(const option of menu.children)option.onclick=()=>{
+    close(true);
+    if(active.order!==option.dataset.order){active.order=option.dataset.order;render()}
+  };
+  const outside=e=>{if(!menu.hidden&&!sort.parentElement.contains(e.target))close()};
+  document.addEventListener('pointerdown',outside);
+  document.addEventListener('focusin',outside);
+  sort.parentElement.addEventListener('keydown',e=>{
+    if(menu.hidden)return;
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);return}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();
+      const buttons=[...menu.children],step=e.key==='ArrowDown'?1:-1;
+      buttons[(buttons.indexOf(document.activeElement)+step+buttons.length)%buttons.length].focus();
+    }
+  });
+  selectPanel(active,false);
+  return close;
 }
-
+let closeSort;
 let preparedRecords=false;
 function products(){
   if(preparedRecords)return;
   preparedRecords=true;
   const grid=$('#grid');
-  $('#sheet').className='sl';$('#shT').textContent=SHELF.product.t;
+  $('#sheet').className='sl';
   grid.innerHTML=SHELF.product.items.filter(a=>a.t).map(card).join('');
-  bindProductFilters(grid);
+  closeSort=bindProductFilters();
   for(const row of grid.children){
     const button=row.querySelector('button'),link=row.querySelector('a');
     const pics=[...button.querySelectorAll('img')];
@@ -1346,7 +1493,7 @@ function carMove(samples,play){
 function sheetShow(m){
   if(sheet===m)return;
   const sh=$('#sheet'),was=sheet;sheet=m;
-  if(was==='product')tuckRecords();
+  if(was==='product'){closeSort?.();tuckRecords()}
   if(was==='work'){
     ++requestLevel;finishRide();controls.inert=true;controls.classList.remove('show')
   }
@@ -1359,10 +1506,10 @@ function sheetShow(m){
     products();sh.scrollTop=0;
       sh.classList.remove('can-hover');
       if(!calm.matches){
-        for(const el of sh.querySelectorAll('#grid li')){
+        for(const el of sh.querySelectorAll('ul:not([hidden]) > li')){
           el.animate([{transform:'perspective(1200px) translate3d(0,42px,-68px) rotateX(9deg)',opacity:0},
             {transform:'perspective(1200px) translate3d(0,0,0) rotateX(0deg)',opacity:1}],
-            {duration:490,delay:Number(el.style.getPropertyValue('--j'))*38,fill:'backwards',easing:'cubic-bezier(.20,.68,.25,1)'});
+            {duration:490,delay:Math.min(6,Number(el.style.getPropertyValue('--j')))*38,fill:'backwards',easing:'cubic-bezier(.20,.68,.25,1)'});
         }
       }
 

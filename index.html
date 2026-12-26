@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="revision" content="40815a735bd4">
+  <meta name="revision" content="2a80a9453b8a">
   <meta charset="utf-8">
   <script>
   (function(){
@@ -263,20 +263,23 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap
  transition:color .22s ease
 }
 #bio-toggle:before{content:"";position:absolute;inset:-.52rem -.65rem}
-#bio-toggle svg{
- width:.86rem;height:.86rem;flex:none;overflow:visible;color:#95948e;
- transform:perspective(65px) rotateX(0deg);
- transition:transform .48s cubic-bezier(.35,.04,.16,1)
-}
-#bio-toggle[aria-expanded=true] svg{transform:perspective(65px) rotateX(180deg)}
+#bio-toggle svg{width:1rem;height:1rem;flex:none;color:#aaa9a4;transition:color .26s}
+#bio-toggle[aria-expanded=true] svg{color:#73736f}
 #bio-toggle:is(:hover,:focus-visible,[aria-expanded=true]){color:var(--ink)}
 .keys #bio-toggle:focus-visible:after{left:-.6rem;bottom:50%;transform:translate(-50%,50%)}
-#bio{grid-column:1/-1;display:grid;grid-template-rows:0fr;pointer-events:none}
-#bio>div{min-height:0;visibility:hidden}
-#bio[aria-hidden=false]{grid-template-rows:1fr}
-#bio[aria-hidden=false]>div{visibility:visible}
+/* Lay out the expanded page once. The five sections and divider share
+   one offset. Neither their dimensions nor their gaps change on hover. */
+#bio{grid-column:1/-1;pointer-events:none;visibility:hidden;opacity:0;
+ transform:translateY(-4px);transition:opacity .14s,transform .18s,visibility 0s .18s}
+#bio[aria-hidden=false]{visibility:visible;opacity:1;transform:none;
+ transition:opacity .23s ease-out .145s,transform .31s ease-out .13s,visibility 0s}
+main:not(.reading)>section,main:not(.reading) header:after{translate:0 var(--rest,0px)}
+@media(prefers-reduced-motion:no-preference){
+ main.bio-ready>section,main.bio-ready header:after{transition:translate .43s cubic-bezier(.23,.68,.23,1) .08s}
+ main.bio-ready.reading>section,main.bio-ready.reading header:after{transition-delay:0s}
+}
 @media(prefers-reduced-motion:reduce){
- #bio-toggle,#bio-toggle svg{transition:none}
+ #bio-toggle,#bio-toggle svg,#bio,#bio[aria-hidden=false]{transition:none}
 }
 .monogram{width:3.55rem;height:auto}
 .intro{padding-top:clamp(.8rem,1.9svh,1.2rem);font-size:1rem;letter-spacing:-.023em;text-wrap:balance}
@@ -290,7 +293,8 @@ section[aria-labelledby="clients"]{align-items:center}
 .entry{display:flex;align-items:baseline;flex-wrap:wrap;min-width:0;column-gap:.28em}
 .entry strong{white-space:nowrap}
 .detail{color:var(--muted)}
-.end{color:#92918d}
+.end{color:#b8b8b4;transition:color .24s}
+.row:is(:hover,:focus-within) .end{color:#767670}
 @media(prefers-contrast:more){.end{color:var(--muted)}}
 .end{margin-left:auto;flex:none;white-space:nowrap;font-size:.89rem;letter-spacing:-.014em;font-variant-numeric:tabular-nums}
 .experience .entry{align-items:center}
@@ -427,10 +431,8 @@ section[aria-labelledby="clients"]{align-items:center}
  #bio-toggle{font-size:.91rem}
  .monogram{width:2.98rem}
  .intro{font-size:.99rem}
- header:after{display:none}
  section,header+section{display:block;margin-top:var(--gap)}
  h2{font-size:.82rem;letter-spacing:-.006em;min-height:0;margin-bottom:.34rem;gap:.72rem}
- h2:after{content:"";height:5px;flex:1;background:var(--pin) left center/5px 5px repeat-x;opacity:.54}
  .end{font-size:.81rem}
  .row{gap:.45rem}
  .action{min-height:44px}
@@ -481,11 +483,10 @@ section[aria-labelledby="clients"]{align-items:center}
  :root{--gap:1.18rem;--row:1.82rem}
  body{padding-block:1.55rem}
 }
-/* Share the free height between the five section breaks. The introduction
-   borrows from those breaks while it opens, keeping the header anchored. */
+/* All vertical free space is distributed at rest. */
 main{
  display:flex;flex-direction:column;
- min-height:min(49rem,calc(100svh - clamp(4.8rem,22svh - 7.5rem,11rem)))
+ min-height:min(52rem,calc(100svh - clamp(4.8rem,18svh - 6rem,10rem)))
 }
 main>svg{position:absolute}
 header,main>section{margin-top:0;flex:1 0 auto;min-height:min-content}
@@ -500,7 +501,7 @@ main>section:last-of-type{flex:none}
 }
 @media(max-width:42.5rem){
  main{min-height:calc(100svh - max(3.85rem,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 1rem))}
- header{flex-grow:1;align-content:start}
+ header{flex-grow:1.34;align-content:start;grid-template-rows:auto auto minmax(9px,1fr)}
  main>section{padding-top:.42rem}
 }
 @media(max-width:34rem){
@@ -527,8 +528,8 @@ main>section:last-of-type{flex:none}
  .client-marks{padding-block:0;font-size:min(8.8cqi,2.12rem)}
 }
 @media(max-width:42.5rem) and (max-height:660px){
- body{padding-block:1rem}
- main{min-height:calc(100svh - 2rem);font-size:.85rem}
+ body{padding-block:.79rem}
+ main{min-height:calc(100svh - 1.6rem);font-size:.85rem}
  h1{font-size:1.25rem}
  h2,#bio-toggle,.detail,.role,.end{font-size:.78rem}
  .registration{display:none}
@@ -596,7 +597,7 @@ main>section:last-of-type{flex:none}
 html.visiting,html.visiting body{overflow:hidden;overscroll-behavior:none}
 html.visiting main{z-index:7;pointer-events:none;opacity:0}
 html.visiting #door{visibility:hidden}
-html.returning{background:#0d0914}
+html.visiting{background:#0d0914}
 html.returning #door{visibility:visible}
 html.returning.over-room{background:transparent}
 </style>
@@ -659,8 +660,8 @@ html.returning.over-room{background:transparent}
       <h1>Akhtar Widodo</h1>
       <button type="button" id="bio-toggle" aria-expanded="false" aria-controls="bio">
         Design Engineer
-        <svg viewBox="0 0 14 14" aria-hidden="true">
-          <path d="M2.75 5.25 6.5 8.55Q7 9 7.5 8.55L11.25 5.25" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <circle cx="3.2" cy="9" r="1.22"/><circle cx="8" cy="9" r="1.22"/><circle cx="12.8" cy="9" r="1.22"/>
         </svg>
       </button>
     </div>
@@ -802,39 +803,22 @@ html.returning.over-room{background:transparent}
 <script>
 (()=>{
  const toggle=document.querySelector('#bio-toggle'),bio=document.querySelector('#bio');
- const copy=bio.firstElementChild;
- const reduce=matchMedia('(prefers-reduced-motion:reduce)');
- let open=false,hovering=false,leaveTimer,motion=[];
- function finish(){
-   motion.forEach(a=>{a.onfinish=null;a.cancel()});
-   motion=[];
-
+ const sheet=toggle.closest('main');
+ function reserve(){
+   sheet.style.setProperty('--rest',-bio.getBoundingClientRect().height+'px')
  }
+ reserve();
+ if(window.ResizeObserver)new ResizeObserver(reserve).observe(bio);
+ else window.addEventListener('resize',reserve);
+ let open=false,hovering=false,leaveTimer;
  function setOpen(next){
    clearTimeout(leaveTimer);
    if(open===next)return;
    open=next;
-   
+   sheet.classList.add('bio-ready');
+   sheet.classList.toggle('reading',open);
    toggle.setAttribute('aria-expanded',String(open));
-   bio.setAttribute('aria-hidden',String(!open));
-   if(reduce.matches||!bio.animate){finish();return}
-   // One reversible timeline. The text fades above the divider only
-   // after it has room. On the way back the letters disappear first.
-   if(!motion.length){
-     const options={duration:510,fill:'both'};
-     motion=[
-       bio.animate([{gridTemplateRows:'0fr',easing:'cubic-bezier(.24,.67,.2,1)'},
-         {offset:.72,gridTemplateRows:'1fr'},{gridTemplateRows:'1fr'}],options),
-       copy.animate([
-         {visibility:'visible',opacity:0,transform:'translateY(-6px)',filter:'blur(2px)'},
-         {visibility:'visible',opacity:0,transform:'translateY(-6px)',filter:'blur(2px)',offset:.4,easing:'cubic-bezier(.26,.55,.28,1)'},
-         {visibility:'visible',opacity:1,transform:'none',filter:'none'}
-       ],options)
-     ];
-     for(const a of motion)a.currentTime=open?0:options.duration;
-     motion[0].onfinish=finish
-   }
-   for(const a of motion){a.playbackRate=open?1:-1.19;a.play()}
+   bio.setAttribute('aria-hidden',String(!open))
  }
  toggle.addEventListener('pointerenter',e=>{
    if(e.pointerType!=='mouse')return;
@@ -852,7 +836,7 @@ html.returning.over-room{background:transparent}
  document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
  window.addEventListener('blur',()=>{hovering=false;setOpen(false)});
 
- reduce.addEventListener('change',finish)
+
 })();
 </script>
 <script>
@@ -1047,7 +1031,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
  const door=document.querySelector('#door'),paper=document.querySelector('main');
  const meta=document.querySelector('meta[name="theme-color"]'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
  const icon=door.querySelector('img');
- let frame,mask,plate,outline,timer,entered=false,hiding=false;
+ let frame,mask,plate,outline,die,timer,entered=false,hiding=false;
  const clear=()=>{
    clearTimeout(timer);mask?.cancel();mask=null;plate=null;
    frame?.remove();frame=null;entered=false;hiding=false;
@@ -1064,7 +1048,8 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    if(reduce.matches||!window.Path2D)return null;
    const plate=document.createElement('canvas');plate.width=858;plate.height=672;
    const g=plate.getContext('2d');if(!g)return null;
-   const mark=new Path2D('M1570.6 0C1583.19 0 1594.75 6.95831 1600.64 18.085L1900.25 583.699L2610.7 25.4258C2623.83 15.1143 2643.06 24.4633 2643.06 41.1523V834.755C2643.06 847.754 2635.65 859.615 2623.97 865.313L2167.38 1088.02L2603.62 1911.58C2615.62 1934.23 2599.2 1961.5 2573.58 1961.5H1774.38C1761.87 1961.5 1750.36 1954.63 1744.44 1943.61L1688.12 1838.91L1470.44 1427.95L383.617 1958.06C378.975 1960.32 373.877 1961.5 368.712 1961.5H34.0472C8.42232 1961.5 -7.9933 1934.23 4.00129 1911.58L865.311 285.54L740.501 49.915C728.507 27.2708 744.922 0 770.547 0H1570.6ZM459.055 1633.04C440.969 1665.48 480.556 1699.28 509.758 1676.33L1281 1070.3L1033.41 602.897L459.055 1633.04Z');
+   die='M1570.6 0C1583.19 0 1594.75 6.95831 1600.64 18.085L1900.25 583.699L2610.7 25.4258C2623.83 15.1143 2643.06 24.4633 2643.06 41.1523V834.755C2643.06 847.754 2635.65 859.615 2623.97 865.313L2167.38 1088.02L2603.62 1911.58C2615.62 1934.23 2599.2 1961.5 2573.58 1961.5H1774.38C1761.87 1961.5 1750.36 1954.63 1744.44 1943.61L1688.12 1838.91L1470.44 1427.95L383.617 1958.06C378.975 1960.32 373.877 1961.5 368.712 1961.5H34.0472C8.42232 1961.5 -7.9933 1934.23 4.00129 1911.58L865.311 285.54L740.501 49.915C728.507 27.2708 744.922 0 770.547 0H1570.6ZM459.055 1633.04C440.969 1665.48 480.556 1699.28 509.758 1676.33L1281 1070.3L1033.41 602.897L459.055 1633.04Z';
+   const mark=new Path2D(die);
    g.globalCompositeOperation='lighter';g.fillStyle='rgba(0,0,0,0.019608)';
    for(let i=-25;i<=25;i++){
      const scale=.27*Math.exp(.0046*i);
@@ -1082,92 +1067,122 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    const W=innerWidth,H=innerHeight;
    const {left,top,width,height}=icon.getBoundingClientRect();
    const px=left+.594*width,py=top+.456*height;
-   const start=width*.92/2644,end=Math.max(W,H)/460;
-   // Linear image-space travel vs. scale makes every contour point
-   // trace a straight ray. No independent pan chasing the growing mask.
-   const duration=650,origin=paper.getBoundingClientRect();
+   const start=width*.92/2644,end=Math.hypot(W,H)/495;
+   const duration=860,origin=paper.getBoundingClientRect();
    const ink=paper.animate([
      {opacity:1,transform:'scale(1)',offset:0},
-     {opacity:0,transform:'scale(1.09)',offset:.44},
+     {opacity:0,transform:'scale(1.09)',offset:.25},
      {opacity:0,transform:'scale(1.09)',offset:1}
    ],{duration,fill:'both',easing:'linear'});
+   ink.pause();
    paper.style.transformOrigin=(px-origin.left)+'px '+(py-origin.top)+'px';
-   const d=Math.min(devicePixelRatio||1,Math.sqrt(880000/(W*H)));
+   const d=Math.min(devicePixelRatio||1,Math.sqrt(1430000/(W*H)));
    layer.width=Math.ceil(W*d);layer.height=Math.ceil(H*d);
    const dx=layer.width/W,dy=layer.height/H;
    const smooth=z=>{z=Math.min(1,Math.max(0,z));return z*z*(3-2*z)};
-   // Work in the coordinates of the die, so zoom cannot pull the curl
-   // off the edge. The bend starts on the pressed tab, then travels
-   // towards the lower left with a changing angle and radius.
-   function paint(t){
-     const zoom=t*(.19+.81*smooth(t/.66));
-     const lens=start*Math.pow(end/start,zoom*(1.15-.15*zoom));
-     const progress=(lens-start)/(end-start);
-     const x=px+(W/2-px)*progress,y=py+(H/2-py)*progress;
-     const peel=smooth(t/.63),blur=smooth((t-.51)/.19);
-     const angle=.24+.34*smooth(t/.51);
-     const reach=5200-2470*Math.sin(Math.PI*peel);
-     const cx=2643+reach*Math.cos(angle),cy=25-reach*Math.sin(angle);
-     const radius=reach+465+3020*peel;
-     const bend=178+275*Math.sin(Math.PI*peel);
-     g.setTransform(dx,0,0,dy,0,0);
-     g.globalCompositeOperation='source-over';
-     g.clearRect(0,0,W,H);
+   // Project both contours of the cut paper onto a rolling cylinder.
+   // A point at the tangent remains flat. The leading edge turns
+   // into the opening until it is edge-on and occluded.
+   const loops=die.split(/(?=M)/).map(data=>{
+     const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+     path.setAttribute('d',data);
+     const length=path.getTotalLength(),pts=[];
+     for(let i=0;i<length;i+=14){
+       const {x,y}=path.getPointAtLength(i);
+       pts.push(x,y)
+     }
+     return pts
+   });
+   function curl(t,x,y,lens){
+     const p=smooth((t-.105)/.62);
+     const a=.32+.29*smooth(t/.42),u=-Math.cos(a),v=Math.sin(a);
+     const radius=228+305*Math.sin(Math.PI*p);
+     const edge=455+3000*p,tangent=edge+radius;
+     const sheet=new Path2D();
+     for(const pts of loops){
+       for(let i=0;i<pts.length;i+=2){
+         const X=pts[i],Y=pts[i+1],depth=(X-2643)*u+(Y-25)*v;
+         const arc=Math.max(0,tangent-depth);
+         const offset=arc-radius*Math.sin(Math.min(Math.PI/2,arc/radius));
+         const px=X+offset*u,py=Y+offset*v;
+         if(i===0)sheet.moveTo(px,py);else sheet.lineTo(px,py)
+       }
+       sheet.closePath()
+     }
      g.save();
      g.translate(x,y);g.scale(lens,lens);g.translate(-1590,-900);
+     const along=(from,to)=>g.createLinearGradient(2643+u*from,25+v*from,2643+u*to,25+v*to);
+     g.clip(outline,'evenodd');
+     const shadow=along(edge-radius*.87,edge);
+     shadow.addColorStop(0,'rgba(12,10,15,0)');
+     shadow.addColorStop(1,'rgba(12,10,15,.76)');
+     g.fillStyle=shadow;g.fillRect(0,0,2644,1962);
+     g.clip(sheet,'evenodd');
+     g.fillStyle='#fdfdfc';g.fillRect(0,0,2644,1962);
+     if(icon.naturalWidth)g.drawImage(icon,-113,-112,2890,2201);
+     const light=along(edge,tangent);
+     for(const [at,tone] of [[0,'#393935'],[.019,'#74736d'],[.07,'#9a9993'],
+        [.195,'#c3c1b9'],[.37,'#e5e3dc'],[.64,'#fffefa'],[.82,'rgba(255,255,254,.68)'],[1,'rgba(255,255,254,0)']])
+       light.addColorStop(at,tone);
+     g.fillStyle=light;g.fillRect(0,0,2644,1962);
+     g.restore()
+   }
+   function paint(t){
+     // Bring the impression close before pulling the whole tab away.
+     const fly=Math.max(0,(t-.42)/.58);
+     const zoom=.63*t+.37*fly*fly;
+     const lens=start*Math.pow(end/start,zoom);
+     const lead=.54*smooth(t/.68)+.46*smooth(fly);
+     const x=px+(W/2-px)*lead,y=py+(H/2-py)*lead;
+     const blur=smooth((t-.69)/.16);
+     g.setTransform(dx,0,0,dy,0,0);g.globalAlpha=1;
+     g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);
      if(blur<1){
-       g.save();
-       g.beginPath();g.arc(cx,cy,radius,0,Math.PI*2);g.clip();
-       g.globalAlpha=1-blur;
-       g.fill(outline,'evenodd');
-       g.restore()
+       g.setTransform(dx*lens,0,0,dy*lens,dx*(x-1590*lens),dy*(y-900*lens));
+       if(t<.725){
+         g.save();
+         // Cut only through the opening, with a narrow overlap at the roll.
+         const a=.32+.29*smooth(t/.42);
+         g.translate(2643,25);g.rotate(-a);
+         g.beginPath();g.rect(-485-3000*smooth((t-.105)/.62),-4500,6600,9000);g.clip();
+         g.setTransform(dx*lens,0,0,dy*lens,dx*(x-1590*lens),dy*(y-900*lens));
+       }
+       g.globalAlpha=1-blur;g.fill(outline,'evenodd');
+       if(t<.725)g.restore();
+       g.setTransform(dx,0,0,dy,0,0)
      }
      if(blur>0){
+       const k=lens/.27;
        g.globalCompositeOperation='lighter';g.globalAlpha=blur;
-       g.drawImage(plate,1590-494/.27,900-316/.27,plate.width/.27,plate.height/.27)
+       g.drawImage(plate,x-494*k,y-316*k,plate.width*k,plate.height*k)
      }
-     g.restore();
-     g.globalCompositeOperation='source-out';
+     g.globalAlpha=1;g.globalCompositeOperation='source-out';
      g.fillStyle='#fdfdfc';g.fillRect(0,0,W,H);
-     if(peel===1)return;
-     g.save();
      g.globalCompositeOperation='source-over';
-     g.translate(x,y);g.scale(lens,lens);g.translate(-1590,-900);
-     // Preserve the original emboss everywhere the stock is still flat.
-     g.save();
-     g.beginPath();g.rect(-180,-180,3004,2320);g.moveTo(cx+radius,cy);
-     g.arc(cx,cy,radius,0,Math.PI*2);g.clip('evenodd');
-     g.globalAlpha=1-blur;
-     if(icon.naturalWidth)g.drawImage(icon,-113,-112,2890,2201);
-     g.restore();
-     // A quarter turn into the opening. Project the surface normals
-     // onto the view plane instead of fading the whole sheet at once.
-     g.clip(outline,'evenodd');
-     const shade=g.createRadialGradient(cx,cy,radius-bend*1.5,cx,cy,radius+bend);
-     const stop=(s,color)=>shade.addColorStop((1.5+s)/2.5,color);
-     stop(-1.5,'rgba(9,11,18,0)');stop(-.55,'rgba(9,11,18,.19)');
-     stop(-.06,'rgba(9,11,18,.62)');stop(0,'rgba(9,11,18,.68)');
-     stop(.005,'#474643');stop(.04,'#777570');stop(.15,'#aaa9a3');
-     stop(.32,'#d4d3cd');stop(.56,'#efeee9');
-     stop(.78,'rgba(255,255,253,.9)');stop(1,'rgba(255,255,253,0)');
-     g.globalAlpha=1-blur;
-     g.fillStyle=shade;g.fillRect(-1,-1,2646,1965);
-     g.restore()
+     if(t<.725)curl(t,x,y,lens)
    }
    document.body.append(layer);
    paint(0);
    return new Promise(resolve=>{
-     let id;
+     let id,done=false,elapsed=0,previous;
      const finish=()=>{
-       cancelAnimationFrame(id);layer.remove();ink.cancel();paper.style.transformOrigin='';
+       if(done)return;
+       done=true;cancelAnimationFrame(id);layer.remove();ink.cancel();paper.style.transformOrigin='';
        mask=null;resolve()
      };
-     mask={cancel:finish};
-     const draw=()=>{
-       const t=Math.min(1,(ink.currentTime||0)/duration);
-       if(ink.playState==='idle'||t===1||W!==innerWidth||H!==innerHeight||reduce.matches){finish();return}
-       paint(t);id=requestAnimationFrame(draw)
+     const draw=now=>{
+       const dt=previous==null?0:Math.min(40,Math.max(0,now-previous));
+       previous=now;
+       if(el.dataset.open)elapsed+=dt;
+       else elapsed=Math.min(duration*.205,elapsed+dt);
+       const t=Math.min(1,elapsed/duration);
+       if(el.dataset.open&&(t===1||W!==innerWidth||H!==innerHeight||reduce.matches)){finish();return}
+       ink.currentTime=elapsed;
+       paint(t);
+       if(!el.dataset.open&&t>=.205){id=null;return}
+       id=requestAnimationFrame(draw)
      };
+     mask={cancel:finish,resume(){if(id===null&&!done)id=requestAnimationFrame(draw)}};
      id=requestAnimationFrame(draw)
    })
  }
@@ -1185,7 +1200,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    if(!base)return Promise.resolve();
    const px=box.left+box.width/2+(1590-1322)*base;
    const py=box.top+box.height/2+(900-981)*base;
-   const far=Math.max(W,H)/405;
+   const far=Math.hypot(W-px,H-py)/242;
    const d=Math.min(devicePixelRatio||1,Math.sqrt(1250000/(W*H)));
    layer.width=Math.ceil(W*d);layer.height=Math.ceil(H*d);
    layer.id='aperture';layer.setAttribute('aria-hidden','true');
@@ -1194,10 +1209,10 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
      const p=Math.max(0,Math.min(1,(t-a)/(b-a)));
      return p*p*(3-2*p)
    };
-   const duration=875,options={duration,fill:'both'};
+   const duration=710,options={duration,fill:'both'};
    const ink=paper.animate([
-     {opacity:0,transform:'scale(.971)',filter:'blur(3px)'},
-     {offset:.62,opacity:0,transform:'scale(.971)',filter:'blur(3px)',easing:'cubic-bezier(.18,.64,.17,1)'},
+     {opacity:0,transform:'none',filter:'blur(3px)'},
+     {offset:.62,opacity:0,transform:'none',filter:'blur(3px)',easing:'cubic-bezier(.18,.64,.17,1)'},
      {opacity:1,transform:'none',filter:'none'}
    ],options);
 
@@ -1206,17 +1221,14 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    document.body.append(layer);
    let settled=false;
    function paint(t){
-     const z=Math.min(1,t/.65);
-     const travel=z*z*(1.94-.94*z);
+     // Project along one ray through the white bridge. The room and
+     // the mark have exactly the same fixed origin and no lateral pan.
+     const z=Math.min(1,t/.66);
+     const travel=z*(.54+z*(.82-.36*z));
      const lens=base*Math.pow(far/base,travel);
-     const approach=ramp(0,.50,t);
-     const pan=ramp(.09,.585,t);
-     const x=px+(W*.5-px)*pan,y=py+(H*.5-py)*pan;
-     // The foreground logo approaches faster than the distant walls.
-     // Bound the camera translation so it never reveals the iframe edge.
-     const s=1+3.65*approach;
-     const tx=Math.min(x-px,px*(s-1)*.76),ty=Math.min(y-py,py*(s-1)*.76);
-     scene.style.transform='translate3d('+tx+'px,'+ty+'px,0) scale('+s+')';
+     const x=px,y=py;
+     const s=1+4*(1-Math.exp(-(lens/base-1)/4));
+     scene.style.transform='scale('+s+')';
      g.setTransform(dx,0,0,dy,0,0);
      g.globalCompositeOperation='source-over';g.globalAlpha=1;
      g.clearRect(0,0,W,H);
@@ -1227,7 +1239,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
        }
        return
      }
-     const blur=ramp(.19,.51,t),k=lens/.27;
+     const blur=.78*ramp(.16,.49,t),k=lens/.27;
      if(blur>0){
        g.globalAlpha=blur;
        g.drawImage(plate,x-494*k,y-316*k,plate.width*k,plate.height*k)
@@ -1279,7 +1291,14 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    try{plate=exposure()}catch{plate=null}
    const fallback=()=>{if(frame===el&&!entered){clear();location.assign(door.href)}};
    el.onerror=fallback;timer=setTimeout(fallback,14000);
-   el.dataset.push=push?'1':'0'
+   el.dataset.push=push?'1':'0';
+   if(plate&&!reduce.matches){
+     document.documentElement.classList.add('visiting');
+     paper.inert=true;
+     // Start on the click, even on a cold connection. Do not uncover
+     // the full scene until its first frame is ready.
+     el.opening=openCut(el)
+   }
  }
  addEventListener('message',async e=>{
    if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow)return;
@@ -1298,7 +1317,9 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    document.documentElement.classList.add('visiting');
    paper.inert=true;
    el.style.visibility='visible';
-   await openCut(el);
+   if(el.opening&&!reduce.matches)el.animate([{opacity:0},{opacity:1}],{duration:110});
+   mask?.resume?.();
+   await el.opening;
    if(frame!==el||hiding)return;
    mask?.cancel();mask=null;
    if(el.dataset.push==='1')history.pushState({fromPaper:true},'','#room');

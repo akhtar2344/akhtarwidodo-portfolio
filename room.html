@@ -9,7 +9,7 @@
 <link rel="icon" href="/aw-favicon.svg?v=ebd352b7f305" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/aw-apple-touch-icon.png?v=ebd352b7f305" sizes="180x180">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta name="revision" content="5a96df65a09b">
+<meta name="revision" content="c8f6c75420f9">
 <meta name="theme-color" content="#0d0914">
 <link rel="preload" as="image" href="p-portrait.webp?v=ebd352b7f305" media="(max-aspect-ratio:74/100)" fetchpriority="high">
 <link rel="preload" as="image" href="p-interior.webp?v=ebd352b7f305" fetchpriority="high">
@@ -92,11 +92,8 @@ nav{position:fixed;z-index:6;left:0;right:0;top:0;height:0}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important}}
 body{margin:0}
 #stage header{transition:opacity .34s ease}
-/* Feather the edges during the first few percent of the pullback. */
-body.leaving-room #stage:after{content:"";position:absolute;inset:0;z-index:30;pointer-events:none;
- box-shadow:inset 0 0 4vmax 1.7vmax var(--ink);animation:pull-shade .13s ease-out both}
-@keyframes pull-shade{from{opacity:0}to{opacity:1}}
 #return-paper{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;z-index:50;pointer-events:none;background:transparent}
+body.under-paper #home svg{visibility:hidden}
 body.under-paper #stage header{opacity:0;transition-duration:.17s}
 #world,#world:after{position:absolute;inset:0;pointer-events:none}
 #world{overflow:hidden;opacity:0;visibility:hidden}
@@ -1764,7 +1761,7 @@ function toPaper(){
     removeEventListener('message',returned);
     removeEventListener('pageshow',restore);
     overlay.remove();stage.inert=false;stage.style.transform='';
-    document.body.classList.remove('under-paper','leaving-room')
+    document.body.classList.remove('under-paper')
   }
   function restore(e){if(e.persisted)cleanup()}
   function land(){
@@ -2632,7 +2629,7 @@ initDust(master);
 const entryGate=fromPaper?new Promise(resolve=>{
   document.body.classList.add('under-paper');
   addEventListener('message',e=>{
-    if(e.source===parent&&e.origin===location.origin&&e.data==='paper:close')document.body.classList.add('under-paper','leaving-room')
+    if(e.source===parent&&e.origin===location.origin&&e.data==='paper:close')document.body.classList.add('under-paper')
   });
   function reveal(e){
     if(e.source!==parent||e.origin!==location.origin||e.data!=='paper:open')return;

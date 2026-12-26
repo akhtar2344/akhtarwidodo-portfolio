@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="revision" content="5a96df65a09b">
+  <meta name="revision" content="c8f6c75420f9">
   <meta charset="utf-8">
   <script>
   (function(){
@@ -248,14 +248,14 @@ strong,h3{font-weight:420;color:var(--ink);letter-spacing:-.023em}
 h1,.intro,.row strong{filter:url(#ink-press)}
 header{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:.45rem}
 #bio-toggle{
- display:flex;align-items:center;gap:.46rem;position:relative;width:max-content;
+ display:flex;align-items:center;gap:.31rem;position:relative;width:max-content;
  color:var(--muted);font:inherit;letter-spacing:inherit;background:none;
  border:0;padding:0;margin:.25rem 0 0;cursor:pointer;touch-action:manipulation;
  transition:color .22s ease
 }
 #bio-toggle:before{content:"";position:absolute;inset:-.52rem -.65rem}
 #bio-toggle svg{
- width:1rem;height:1rem;flex:none;overflow:visible;
+ width:.86rem;height:.86rem;flex:none;overflow:visible;color:#95948e;
  transform:perspective(65px) rotateX(0deg);
  transition:transform .48s cubic-bezier(.35,.04,.16,1)
 }
@@ -557,7 +557,7 @@ html.visiting,html.visiting body{overflow:hidden;overscroll-behavior:none}
 html.visiting main{z-index:7;pointer-events:none;opacity:0}
 html.visiting #door{visibility:hidden}
 html.returning{background:#0d0914}
-html.returning #door{visibility:visible;opacity:0}
+html.returning #door{visibility:visible}
 html.returning.over-room{background:transparent}
 </style>
 </head>
@@ -619,18 +619,8 @@ html.returning.over-room{background:transparent}
       <h1>Akhtar Widodo</h1>
       <button type="button" id="bio-toggle" aria-expanded="false" aria-controls="bio">
         Design Engineer
-        <svg viewBox="0 0 20 20" aria-hidden="true">
-          <defs>
-            <linearGradient id="fold-light" x2=".85" y2="1">
-              <stop stop-color="#9bd9c8"/><stop offset=".6" stop-color="#56ab9d"/><stop offset="1" stop-color="#37867f"/>
-            </linearGradient>
-            <linearGradient id="fold-deep" x1=".1" x2=".9" y1="1" y2="0">
-              <stop stop-color="#285c64"/><stop offset=".68" stop-color="#418e8c"/><stop offset="1" stop-color="#7cbcaf"/>
-            </linearGradient>
-          </defs>
-          <path fill="url(#fold-light)" d="M1 5.4 11.7 9 10 15.5Z"/>
-          <path fill="url(#fold-deep)" d="M7.8 10.1 19 4.5 10 15.5Z"/>
-          <path fill="#d4f2e9" d="M7.8 10.1 19 4.5 8.5 10.35 10 15.5Z"/>
+        <svg viewBox="0 0 14 14" aria-hidden="true">
+          <path d="M2.75 5.25 6.5 8.55Q7 9 7.5 8.55L11.25 5.25" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
         </svg>
       </button>
     </div>
@@ -1035,7 +1025,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    outline=mark;
    return plate
  }
- function openCut(el,out){
+ function openCut(el){
    if(reduce.matches||!el.animate||!plate)return Promise.resolve();
    const layer=document.createElement('canvas'),g=layer.getContext('2d');
    if(!g)return Promise.resolve();
@@ -1046,29 +1036,77 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    const start=width*.92/2644,end=Math.max(W,H)/460;
    // Linear image-space travel vs. scale makes every contour point
    // trace a straight ray. No independent pan chasing the growing mask.
-   const duration=out?405:510,origin=paper.getBoundingClientRect();
+   const duration=650,origin=paper.getBoundingClientRect();
    const ink=paper.animate([
      {opacity:1,transform:'scale(1)',offset:0},
-     {opacity:0,transform:'scale(1.09)',offset:.33},
+     {opacity:0,transform:'scale(1.09)',offset:.44},
      {opacity:0,transform:'scale(1.09)',offset:1}
-   ],{duration,fill:'both',direction:out?'reverse':'normal'});
+   ],{duration,fill:'both',easing:'linear'});
    paper.style.transformOrigin=(px-origin.left)+'px '+(py-origin.top)+'px';
    const d=Math.min(devicePixelRatio||1,Math.sqrt(880000/(W*H)));
    layer.width=Math.ceil(W*d);layer.height=Math.ceil(H*d);
-   g.setTransform(layer.width/W,0,0,layer.height/H,0,0);
-   g.fillStyle='#fdfdfc';
+   const dx=layer.width/W,dy=layer.height/H;
+   const smooth=z=>{z=Math.min(1,Math.max(0,z));return z*z*(3-2*z)};
+   // Work in the coordinates of the die, so zoom cannot pull the curl
+   // off the edge. The bend starts on the pressed tab, then travels
+   // towards the lower left with a changing angle and radius.
    function paint(t){
-     const lens=start*Math.pow(end/start,t*(1.15-.15*t));
+     const zoom=t*(.19+.81*smooth(t/.66));
+     const lens=start*Math.pow(end/start,zoom*(1.15-.15*zoom));
      const progress=(lens-start)/(end-start);
-     const x=px+(W/2-px)*progress,y=py+(H/2-py)*progress,k=lens/.27;
+     const x=px+(W/2-px)*progress,y=py+(H/2-py)*progress;
+     const peel=smooth(t/.63),blur=smooth((t-.51)/.19);
+     const angle=.24+.34*smooth(t/.51);
+     const reach=5200-2470*Math.sin(Math.PI*peel);
+     const cx=2643+reach*Math.cos(angle),cy=25-reach*Math.sin(angle);
+     const radius=reach+465+3020*peel;
+     const bend=178+275*Math.sin(Math.PI*peel);
+     g.setTransform(dx,0,0,dy,0,0);
      g.globalCompositeOperation='source-over';
      g.clearRect(0,0,W,H);
-     g.drawImage(plate,x-494*k,y-316*k,plate.width*k,plate.height*k);
+     g.save();
+     g.translate(x,y);g.scale(lens,lens);g.translate(-1590,-900);
+     if(blur<1){
+       g.save();
+       g.beginPath();g.arc(cx,cy,radius,0,Math.PI*2);g.clip();
+       g.globalAlpha=1-blur;
+       g.fill(outline,'evenodd');
+       g.restore()
+     }
+     if(blur>0){
+       g.globalCompositeOperation='lighter';g.globalAlpha=blur;
+       g.drawImage(plate,1590-494/.27,900-316/.27,plate.width/.27,plate.height/.27)
+     }
+     g.restore();
      g.globalCompositeOperation='source-out';
-     g.fillRect(0,0,W,H)
+     g.fillStyle='#fdfdfc';g.fillRect(0,0,W,H);
+     if(peel===1)return;
+     g.save();
+     g.globalCompositeOperation='source-over';
+     g.translate(x,y);g.scale(lens,lens);g.translate(-1590,-900);
+     // Preserve the original emboss everywhere the stock is still flat.
+     g.save();
+     g.beginPath();g.rect(-180,-180,3004,2320);g.moveTo(cx+radius,cy);
+     g.arc(cx,cy,radius,0,Math.PI*2);g.clip('evenodd');
+     g.globalAlpha=1-blur;
+     if(icon.naturalWidth)g.drawImage(icon,-113,-112,2890,2201);
+     g.restore();
+     // A quarter turn into the opening. Project the surface normals
+     // onto the view plane instead of fading the whole sheet at once.
+     g.clip(outline,'evenodd');
+     const shade=g.createRadialGradient(cx,cy,radius-bend*1.5,cx,cy,radius+bend);
+     const stop=(s,color)=>shade.addColorStop((1.5+s)/2.5,color);
+     stop(-1.5,'rgba(9,11,18,0)');stop(-.55,'rgba(9,11,18,.19)');
+     stop(-.06,'rgba(9,11,18,.62)');stop(0,'rgba(9,11,18,.68)');
+     stop(.005,'#474643');stop(.04,'#777570');stop(.15,'#aaa9a3');
+     stop(.32,'#d4d3cd');stop(.56,'#efeee9');
+     stop(.78,'rgba(255,255,253,.9)');stop(1,'rgba(255,255,253,0)');
+     g.globalAlpha=1-blur;
+     g.fillStyle=shade;g.fillRect(-1,-1,2646,1965);
+     g.restore()
    }
    document.body.append(layer);
-   paint(out?1:0);
+   paint(0);
    return new Promise(resolve=>{
      let id;
      const finish=()=>{
@@ -1079,88 +1117,95 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
      const draw=()=>{
        const t=Math.min(1,(ink.currentTime||0)/duration);
        if(ink.playState==='idle'||t===1||W!==innerWidth||H!==innerHeight||reduce.matches){finish();return}
-       paint(out?1-t:t);id=requestAnimationFrame(draw)
+       paint(t);id=requestAnimationFrame(draw)
      };
      id=requestAnimationFrame(draw)
    })
  }
- // Pull the live room into the imprint. Only the paper edge is exposed
- // over time. The room itself keeps drawing at its original resolution.
+ // Push through the white mark where the visitor actually clicked.
+ // Its solid bridge is the vanishing point. No index coordinates enter
+ // the shot until the white paper has already covered the viewport.
  function returnToPaper(scene){
    if(reduce.matches||!plate||!scene.animate)return Promise.resolve();
+   const room=scene.contentDocument||scene.ownerDocument;
+   const logo=room.querySelector('#home svg');
    const layer=document.createElement('canvas'),g=layer.getContext('2d');
-   if(!g)return Promise.resolve();
-   const W=innerWidth,H=innerHeight,box=icon.getBoundingClientRect();
-   const px=box.left+.594*box.width,py=box.top+.456*box.height;
-   const far=Math.max(W,H)/460,near=box.width*.92/2644;
-   if(!near)return Promise.resolve();
-   const density=Math.min(devicePixelRatio||1,Math.sqrt(1250000/(W*H)));
-   layer.width=Math.ceil(W*density);layer.height=Math.ceil(H*density);
+   if(!g||!logo)return Promise.resolve();
+   const W=innerWidth,H=innerHeight,box=logo.getBoundingClientRect();
+   const base=Math.min(box.width/2644,box.height/1962);
+   if(!base)return Promise.resolve();
+   const px=box.left+box.width/2+(1590-1322)*base;
+   const py=box.top+box.height/2+(900-981)*base;
+   const far=Math.max(W,H)/405;
+   const d=Math.min(devicePixelRatio||1,Math.sqrt(1250000/(W*H)));
+   layer.width=Math.ceil(W*d);layer.height=Math.ceil(H*d);
    layer.id='aperture';layer.setAttribute('aria-hidden','true');
    const dx=layer.width/W,dy=layer.height/H;
    const ramp=(a,b,t)=>{
      const p=Math.max(0,Math.min(1,(t-a)/(b-a)));
      return p*p*(3-2*p)
    };
-   const duration=850,options={duration,fill:'both'};
+   const duration=875,options={duration,fill:'both'};
    const ink=paper.animate([
-     {offset:0,opacity:0,transform:'translateY(6px)',filter:'blur(2.6px)'},
-     {offset:.575,opacity:0,transform:'translateY(6px)',filter:'blur(2.6px)',easing:'cubic-bezier(.36,.1,.22,1)'},
-     {offset:.921,opacity:1,transform:'none',filter:'none'},
-     {offset:1,opacity:1,transform:'none',filter:'none'}
+     {opacity:0,transform:'scale(.971)',filter:'blur(3px)'},
+     {offset:.62,opacity:0,transform:'scale(.971)',filter:'blur(3px)',easing:'cubic-bezier(.18,.64,.17,1)'},
+     {opacity:1,transform:'none',filter:'none'}
    ],options);
-   const stamp=door.animate([{opacity:0},{offset:.755,opacity:0},
-     {offset:.9,opacity:1},{opacity:1}],options);
+
    const oldTransform=scene.style.transform,oldOrigin=scene.style.transformOrigin;
-   scene.style.transformOrigin='50% 50%';
+   scene.style.transformOrigin=px+'px '+py+'px';
    document.body.append(layer);
-   let folded=true;
+   let settled=false;
    function paint(t){
-     // Smooth logarithmic travel with zero velocity at both ends.
-     const lens=far*Math.pow(near/far,ramp(.025,.805,t));
-     const slide=ramp(.245,.755,t);
-     const x=W/2+(px-W/2)*slide,y=H/2+(py-H/2)*ramp(.232,.69,t);
-     // Keep the screen inside the aperture. Start following the mark
-     // only once the room's edges are safely behind the white paper.
-     const extent=Math.max(4600*lens/W,3420*lens/H);
-     const follow=1-ramp(.91,1.78,extent);
-     const fit=extent<.78?extent:extent>1.22?1:1-(1.22-extent)**2/.88;
-     const s=(1-.043*ramp(0,.29,t))*fit;
-     scene.style.transform='translate3d('+((x-W/2)*follow)+'px,'+((y-H/2)*follow)+'px,0) scale('+s+')';
-     const blur=1-ramp(.36,.72,t),fade=1-ramp(.68,.865,t);
+     const z=Math.min(1,t/.65);
+     const travel=z*z*(1.94-.94*z);
+     const lens=base*Math.pow(far/base,travel);
+     const approach=ramp(0,.50,t);
+     const pan=ramp(.09,.585,t);
+     const x=px+(W*.5-px)*pan,y=py+(H*.5-py)*pan;
+     // The foreground logo approaches faster than the distant walls.
+     // Bound the camera translation so it never reveals the iframe edge.
+     const s=1+3.65*approach;
+     const tx=Math.min(x-px,px*(s-1)*.76),ty=Math.min(y-py,py*(s-1)*.76);
+     scene.style.transform='translate3d('+tx+'px,'+ty+'px,0) scale('+s+')';
      g.setTransform(dx,0,0,dy,0,0);
-     g.globalCompositeOperation='source-over';
+     g.globalCompositeOperation='source-over';g.globalAlpha=1;
      g.clearRect(0,0,W,H);
+     if(z===1){
+       g.fillStyle='#fdfdfc';g.fillRect(0,0,W,H);
+       if(!settled){
+         settled=true;door.removeAttribute('aria-busy');meta.content='#fdfdfc'
+       }
+       return
+     }
+     const blur=ramp(.19,.51,t),k=lens/.27;
      if(blur>0){
-       const k=lens/.27;
-       g.globalAlpha=blur*fade;
+       g.globalAlpha=blur;
        g.drawImage(plate,x-494*k,y-316*k,plate.width*k,plate.height*k)
      }
-     if(blur<1&&fade>0){
-       g.globalCompositeOperation='lighter';g.globalAlpha=(1-blur)*fade;
+     if(blur<1){
+       g.globalCompositeOperation='lighter';g.globalAlpha=1-blur;
        g.setTransform(dx*lens,0,0,dy*lens,dx*(x-1590*lens),dy*(y-900*lens));
        g.fill(outline,'evenodd')
      }
      g.setTransform(dx,0,0,dy,0,0);
-     g.globalAlpha=1;g.globalCompositeOperation='source-out';
-     g.fillStyle='#fdfdfc';g.fillRect(0,0,W,H);
-     if(folded&&t>=.695){
-       folded=false;door.removeAttribute('aria-busy');meta.content='#fdfdfc'
-     }
+     g.globalAlpha=1;g.globalCompositeOperation='source-in';
+     g.fillStyle='#fdfdfc';g.fillRect(0,0,W,H)
    }
    return new Promise(resolve=>{
      let id,done=false;
      function finish(){
        if(done)return;
        done=true;cancelAnimationFrame(id);layer.remove();
-       ink.onfinish=null;ink.cancel();stamp.cancel();
+       ink.onfinish=null;ink.cancel();
        scene.style.transform=oldTransform;scene.style.transformOrigin=oldOrigin;
        mask=null;resolve()
      }
      function draw(){
        const t=Math.min(1,(ink.currentTime||0)/duration);
        if(t>=1||ink.playState==='idle'||reduce.matches||W!==innerWidth||H!==innerHeight){finish();return}
-       paint(t);id=requestAnimationFrame(draw)
+       if(!settled)paint(t);else return;
+       id=requestAnimationFrame(draw)
      }
      mask={cancel:finish};ink.onfinish=finish;
      draw()
@@ -1179,7 +1224,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    if(frame)return;
    const el=frame=document.createElement('iframe');
    el.id='visit';el.title='Akhtar Widodo · Room';el.inert=true;
-   el.src=door.href+'?from=paper&v=5a96df65a09b';
+   el.src=door.href+'?from=paper&v=c8f6c75420f9';
    door.setAttribute('aria-busy','true');
    document.body.append(el);
    try{plate=exposure()}catch{plate=null}
@@ -1204,7 +1249,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    document.documentElement.classList.add('visiting');
    paper.inert=true;
    el.style.visibility='visible';
-   await openCut(el,false);
+   await openCut(el);
    if(frame!==el||hiding)return;
    mask?.cancel();mask=null;
    if(el.dataset.push==='1')history.pushState({fromPaper:true},'','#room');
@@ -1222,7 +1267,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    Promise.all([document.fonts.ready,icon.decode().catch(()=>{})]).then(async()=>{
      plate=exposure();
      shell.style.opacity='1';
-     stage.ownerDocument.body.classList.add('under-paper','leaving-room');
+     stage.ownerDocument.body.classList.add('under-paper');
      await returnToPaper(stage);
      root.classList.remove('visiting','returning','over-room');
      door.removeAttribute('aria-busy');

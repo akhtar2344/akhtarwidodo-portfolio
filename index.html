@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="revision" content="93fa0a785df0">
+  <meta name="revision" content="802d5a6196dc">
   <meta charset="utf-8">
   <script>
   (function(){
@@ -267,8 +267,7 @@ section[aria-labelledby="clients"]{align-items:center}
 .action{position:relative}
 .action .domain{
  position:absolute;right:0;opacity:0;pointer-events:none;
- color:var(--muted);font-size:.83rem;letter-spacing:-.008em;transform:translateX(-3px);
- transition:opacity .14s ease-out,transform .18s cubic-bezier(.2,.72,.25,1)
+ color:var(--muted);font-size:.83rem;letter-spacing:-.008em;white-space:nowrap
 }
 /* Separate elbows track each game, even when a description wraps. */
 .games{--indent:1.625rem;--corner:#aaa9a3}
@@ -279,13 +278,27 @@ section[aria-labelledby="clients"]{align-items:center}
  width:.61rem;height:.71rem;box-sizing:border-box;border-left:1px solid var(--corner);
  border-bottom:1px solid var(--corner);border-bottom-left-radius:2px
 }
-.action:focus-visible .domain{opacity:1;transform:none}
+/* A short hover delay skips passing pointers. CSS transitions reverse
+   from the current frame when the pointer changes direction. */
+@media(prefers-reduced-motion:no-preference){
+ .action .domain{
+   transform:translateX(-.5rem);filter:blur(1.6px);
+   transition:opacity .225s cubic-bezier(.36,0,.36,1),
+              transform .32s cubic-bezier(.38,0,.26,1),
+              filter .24s ease-in-out
+ }
+ .action:is(:hover,:focus-visible) .domain{
+   transition:opacity .34s cubic-bezier(.32,.04,.22,1),
+              transform .46s cubic-bezier(.22,.68,.2,1),
+              filter .32s ease-out;
+   transition-delay:45ms
+ }
+ .action:focus-visible .domain{transition-delay:0s}
+}
+.action:focus-visible .domain{opacity:1;transform:none;filter:none}
 @media(hover:hover){
  .contact a:hover svg{color:#151514}
- .action:hover .domain{opacity:1;transform:none}
-}
-@media(prefers-reduced-motion:reduce){
- .action .domain{transition:none;transform:none}
+ .action:hover .domain{opacity:1;transform:none;filter:none}
 }
 @media(forced-colors:active){
  .employer svg{fill:CanvasText}
@@ -328,16 +341,27 @@ section[aria-labelledby="clients"]{align-items:center}
 .contact a{
  display:flex;position:relative;justify-content:center;align-items:center;
  width:var(--target);height:44px;color:var(--ink);
- transition:width .38s cubic-bezier(.22,.78,.2,1)
+ transition:width .4s .04s cubic-bezier(.28,.12,.18,1)
 }
 .contact svg{flex:none;width:18px;height:18px;fill:currentColor;filter:url(#ink-press);transition:color .16s ease}
 .contact li:first-child svg{width:20px;height:20px}
+/* Keep the fade on the moving edge. Once the row has expanded,
+   carry that edge beyond the last letter so the full label is crisp. */
 .contact .reveal{
- min-width:0;overflow:hidden;max-width:calc(100% - var(--target))
+ --fade:2rem;min-width:0;overflow:hidden;max-width:calc(100% - var(--target));
+ -webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fade)),transparent);
+ mask-image:linear-gradient(to right,#000 calc(100% - var(--fade)),transparent);
+ -webkit-mask-size:100% 100%;mask-size:100% 100%;
+ transition:-webkit-mask-size .08s ease-out,mask-size .08s ease-out
+}
+.contact [data-open] .reveal{
+ -webkit-mask-size:calc(100% + var(--fade)) 100%;
+ mask-size:calc(100% + var(--fade)) 100%;
+ transition-duration:.22s;transition-delay:.26s;transition-timing-function:ease-in-out
 }
 .contact .reveal span{
- display:block;opacity:0;transform:translateX(-4px);
- transition:opacity .11s ease-out,transform .18s ease-out
+ display:block;opacity:0;transform:translateX(-.375rem);
+ transition:opacity .2s cubic-bezier(.36,0,.36,1),transform .32s ease-in-out
 }
 .contact .reveal b{
  display:block;width:max-content;max-width:var(--limit,100vw);padding-left:.6rem;
@@ -346,10 +370,12 @@ section[aria-labelledby="clients"]{align-items:center}
 .contact [data-open]{width:calc(var(--target) + var(--expand))}
 .contact [data-open] .reveal span{
  opacity:1;transform:none;
- transition:opacity .21s .065s ease-out,transform .32s .045s cubic-bezier(.2,.7,.22,1)
+ transition:opacity .32s .055s cubic-bezier(.32,.04,.22,1),
+            transform .46s .025s cubic-bezier(.22,.68,.2,1)
 }
 @media(prefers-reduced-motion:reduce){
- .contact a,.contact svg,.contact .reveal,.contact .reveal span,.contact [data-open] .reveal span{transition:none}
+ .contact a,.contact svg,.contact .reveal,.contact [data-open] .reveal,
+ .contact .reveal span,.contact [data-open] .reveal span{transition:none}
 }
 @media(forced-colors:active){
  .contact svg{filter:none}
@@ -615,7 +641,7 @@ html.visiting #door{visibility:hidden}
    if(link===pending)return;
    cancel();
    pending=link;
-   dwell=setTimeout(()=>open(link,e.clientX),active?45:100);
+   dwell=setTimeout(()=>open(link,e.clientX),active?35:70);
  });
  bar.addEventListener('pointerleave',close);
  bar.addEventListener('pointercancel',close);

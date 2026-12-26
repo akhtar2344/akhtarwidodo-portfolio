@@ -357,7 +357,8 @@ box-shadow:0 -2vh 5vh #07060bd6,0 2vh 5vh #07060bb5}
 #selector button[aria-pressed=true]:before{content:"";position:absolute;left:-13px;width:12px;height:2px;background:currentColor;top:calc(50% - 1px);box-shadow:0 0 8px #ffba74}
 #selector button:disabled{opacity:.35;cursor:default}
 #selector svg{display:block;width:18px;fill:none;stroke:currentColor;stroke-width:1.65;margin:auto}
-#landings button:focus-visible{outline:1px solid #ffd9b0!important;outline-offset:1px!important}
+#landings button:focus-visible{color:#fff;text-shadow:0 0 8px #ffd9b0}
+#landings button:focus-visible svg{filter:drop-shadow(0 0 4px #ffd9b0)}
 body[data-view=work] #close{color:#fff9ee}
 @media(max-aspect-ratio:9/10){
   .landing img{top:4%;height:80%;object-position:50% 48%;mask-image:linear-gradient(transparent,black 12%,black 78%,transparent)}

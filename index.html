@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="revision" content="fe23d4266786">
+  <meta name="revision" content="f36a49116c76">
   <meta charset="utf-8">
   <script>
   (function(){
@@ -234,7 +234,14 @@ main{position:relative;width:min(100%,var(--measure));margin:auto;font-size:.945
 .registration i:nth-child(even){right:0}
 .registration i:nth-child(n+3){bottom:0}
 a{color:inherit;text-decoration:none;touch-action:manipulation}
-a:focus-visible{outline:1.5px solid var(--muted);outline-offset:3px;border-radius:2px}
+a,button,#visit,a:focus,button:focus{outline:none;-webkit-tap-highlight-color:transparent}
+.keys :is(a,button):focus-visible:after{
+ content:"";position:absolute;left:50%;bottom:1px;width:5px;height:5px;
+ border-radius:50%;background:currentColor;transform:translateX(-50%);pointer-events:none
+}
+.keys .action:focus-visible:after{left:-.65rem;bottom:50%;transform:translate(-50%,50%)}
+.keys #door:focus-visible:after{bottom:-.45rem}
+@media(forced-colors:active){.keys :is(a,button):focus-visible:after{background:Highlight;forced-color-adjust:none}}
 ul{list-style:none}
 h1{font-weight:610;font-size:1.52rem;line-height:1.18;letter-spacing:-.046em}
 strong,h3{font-weight:420;color:var(--ink);letter-spacing:-.023em}
@@ -295,42 +302,74 @@ section[aria-labelledby="clients"]{align-items:center}
 }
 .client-marks li{flex:none}
 .client-marks svg{display:block;overflow:visible;width:100%;height:auto}
-@container (width < 26rem){
+/* One fixed row. All five marks stay in the accessibility tree, with
+   three visible at a time. The outgoing mark keeps its column. */
+.client-window{position:relative}
+.client-toggle{display:none}
+@media(max-width:42.5rem),(max-height:30rem) and (pointer:coarse) and (max-width:60rem){
  .client-marks{
-   flex-wrap:wrap;justify-content:center;gap:.64em 1.45em;
-   font-size:min(10.65cqi,2.55rem);padding-block:.38em .12em
+   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center;
+   max-width:26rem;margin-inline:auto;align-items:center;
+   font-size:min(8.3vw,2.44rem);font-size:min(9.35cqi,2.44rem);
+   padding-block:.35em .18em
  }
+ .client-marks li{max-width:94%}
+ .client-marks[data-ready] li{
+   grid-row:1;grid-column:var(--slot,1);
+   opacity:0;pointer-events:none;transform:translateY(-3px);
+   transition:opacity .2s ease-in,transform .24s ease-in
+ }
+ .client-marks[data-ready] li[data-shown]{
+   opacity:1;transform:none;
+   transition:opacity .35s .16s ease-out,transform .44s .16s cubic-bezier(.19,.75,.21,1)
+ }
+ .client-marks[data-ready] li[data-waiting]{transform:translateY(4px);transition:none}
+ .client-marks[data-ready]+.client-toggle{
+   display:block;position:absolute;inset:0;width:100%;height:100%;
+   appearance:none;border:0;padding:0;background:transparent;color:var(--muted);cursor:pointer
+ }
+ .keys .client-toggle:focus-visible:after{bottom:-3px}
+}
+@media(prefers-reduced-motion:reduce){
+ .client-marks[data-ready] li,.client-marks[data-ready] li[data-shown]{transform:none;transition:none}
 }
 @media(forced-colors:active){
  .client-marks image,.client-marks g,.client-marks use{filter:none}
 }
-/* The first glyph, not the edge of its touch target, aligns with the text. */
+/* Each contact owns its label and the full clickable area it reveals. */
 .contact{
- display:flex;position:relative;align-items:center;width:max-content;
- margin-block:calc((var(--row) - 44px) / 2);margin-left:-14px
+ --target:48px;display:flex;align-items:center;width:max-content;
+ margin-block:calc((var(--row) - 44px) / 2);margin-left:-14px;
+ font-size:.87rem;letter-spacing:-.015em
 }
-.contact a{display:grid;place-items:center;width:48px;height:44px;color:var(--ink)}
-.contact svg{width:18px;height:18px;fill:currentColor;filter:url(#ink-press);transition:color .16s ease}
+.contact a{
+ display:flex;position:relative;justify-content:center;align-items:center;
+ width:var(--target);height:44px;color:var(--ink);
+ transition:width .38s cubic-bezier(.22,.78,.2,1)
+}
+.contact svg{flex:none;width:18px;height:18px;fill:currentColor;filter:url(#ink-press);transition:color .16s ease}
 .contact li:first-child svg{width:20px;height:20px}
-.contact a:focus-visible{outline-offset:-5px;border-radius:10px}
-.contact:after{
- content:attr(data-label);position:absolute;pointer-events:none;
- bottom:calc(100% - 2px);left:var(--label-x,24px);white-space:nowrap;
- font-size:.755rem;line-height:1.35;letter-spacing:-.01em;
- padding:.28rem .54rem;border-radius:.4rem;
- background:var(--ink);color:var(--paper);
- box-shadow:0 2px 5px #28282014,inset 0 1px #ffffff18;
- opacity:0;transform-origin:50% 100%;transform:translate(-50%,3px) scale(.98);
- transition:opacity .12s ease-out,transform .14s ease-out
+.contact .reveal{
+ min-width:0;overflow:hidden;max-width:calc(100% - var(--target))
 }
-.contact[data-show]:after{opacity:1;transform:translate(-50%,0) scale(1)}
-.contact[data-instant]:after{transition:none}
+.contact .reveal span{
+ display:block;opacity:0;transform:translateX(-4px);
+ transition:opacity .11s ease-out,transform .18s ease-out
+}
+.contact .reveal b{
+ display:block;width:max-content;max-width:var(--limit,100vw);padding-left:.6rem;
+ font:inherit;line-height:1.32;color:var(--muted);overflow-wrap:anywhere
+}
+.contact [data-open]{width:calc(var(--target) + var(--expand))}
+.contact [data-open] .reveal span{
+ opacity:1;transform:none;
+ transition:opacity .21s .065s ease-out,transform .32s .045s cubic-bezier(.2,.7,.22,1)
+}
 @media(prefers-reduced-motion:reduce){
- .contact:after,.contact svg{transition:none}
+ .contact a,.contact svg,.contact .reveal,.contact .reveal span,.contact [data-open] .reveal span{transition:none}
 }
 @media(forced-colors:active){
  .contact svg{filter:none}
- .contact:after{outline:1px solid CanvasText}
 }
 @media(pointer:coarse){:root{--row:2.75rem}}
 @media(max-width:42.5rem){
@@ -352,7 +391,7 @@ section[aria-labelledby="clients"]{align-items:center}
  .action{min-height:44px}
  .games{--indent:1.35rem}
  .contact{margin-block:-.26rem -.45rem}
- .contact:after{bottom:calc(100% - 6px)}
+ .contact{font-size:.81rem}
 }
 @media(max-width:34rem){
  .experience .row{align-items:flex-start;min-height:3.45rem;padding-block:.3rem}
@@ -544,58 +583,112 @@ html.visiting #door{visibility:hidden}
           </svg>
         </li>
       </ul>
+      <button class="client-toggle" type="button" aria-label="Pause client rotation"></button>
     </div>
   </section>
 
   <section aria-labelledby="elsewhere">
     <h2 id="elsewhere">Elsewhere</h2>
     <ul class="contact" role="list">
-      <li><a href="mailto:Akhtar_26001023@utp.edu.my" aria-label="Email Akhtar" data-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 5.25A2.25 2.25 0 0 1 3.6 3.45L12 9.75 20.4 3.45A2.25 2.25 0 0 1 24 5.25V19.5A1.5 1.5 0 0 1 22.5 21H18.75V11.25L12 16.31 5.25 11.25V21H1.5A1.5 1.5 0 0 1 0 19.5Z"/></svg></a></li>
-      <li><a href="https://www.linkedin.com/in/akhtarwidodo" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" data-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3.15 1h17.7A2.15 2.15 0 0 1 23 3.15v17.7A2.15 2.15 0 0 1 20.85 23H3.15A2.15 2.15 0 0 1 1 20.85V3.15A2.15 2.15 0 0 1 3.15 1ZM4.3 9.38h3.24v10.35H4.3ZM5.92 4.23a1.88 1.88 0 1 0 0 3.76 1.88 1.88 0 1 0 0-3.76ZM9.56 9.38h3.08v1.42h.04c.43-.81 1.49-1.68 3.06-1.68 3.27 0 3.88 2.16 3.88 4.96v5.65H16.4v-5.01c0-1.2-.03-2.75-1.68-2.75-1.68 0-1.94 1.31-1.94 2.66v5.1H9.56Z"/></svg></a></li>
-      <li><a href="https://x.com/akhtarwidodo" target="_blank" rel="noopener noreferrer" aria-label="X, @akhtarwidodo" data-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M18.9 1.5h3.5l-7.65 8.75L23.75 22.5h-7.06l-5.53-7.3-6.4 7.3H1.3l8.24-9.41L.9 1.5h7.22l5.01 6.64Zm-1.2 18.86h1.96L7.05 3.54H4.96Z"/></svg></a></li>
-      <li><a href="https://www.instagram.com/akhtarwidodo/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" data-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="2.15" fill="none"><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="5.8"/><circle cx="12" cy="12" r="4.6"/></g><circle cx="17.95" cy="6.12" r="1.26"/></svg></a></li>
+      <li><a href="mailto:Akhtar_26001023@utp.edu.my" aria-label="Email Akhtar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 5.25A2.25 2.25 0 0 1 3.6 3.45L12 9.75 20.4 3.45A2.25 2.25 0 0 1 24 5.25V19.5A1.5 1.5 0 0 1 22.5 21H18.75V11.25L12 16.31 5.25 11.25V21H1.5A1.5 1.5 0 0 1 0 19.5Z"/></svg><span class="reveal" aria-hidden="true"><span><b>Akhtar_26001023@utp.edu.my</b></span></span></a></li>
+      <li><a href="https://www.linkedin.com/in/akhtarwidodo" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3.15 1h17.7A2.15 2.15 0 0 1 23 3.15v17.7A2.15 2.15 0 0 1 20.85 23H3.15A2.15 2.15 0 0 1 1 20.85V3.15A2.15 2.15 0 0 1 3.15 1ZM4.3 9.38h3.24v10.35H4.3ZM5.92 4.23a1.88 1.88 0 1 0 0 3.76 1.88 1.88 0 1 0 0-3.76ZM9.56 9.38h3.08v1.42h.04c.43-.81 1.49-1.68 3.06-1.68 3.27 0 3.88 2.16 3.88 4.96v5.65H16.4v-5.01c0-1.2-.03-2.75-1.68-2.75-1.68 0-1.94 1.31-1.94 2.66v5.1H9.56Z"/></svg><span class="reveal" aria-hidden="true"><span><b>Akhtar Widodo</b></span></span></a></li>
+      <li><a href="https://x.com/akhtarwidodo" target="_blank" rel="noopener noreferrer" aria-label="X, @akhtarwidodo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M18.9 1.5h3.5l-7.65 8.75L23.75 22.5h-7.06l-5.53-7.3-6.4 7.3H1.3l8.24-9.41L.9 1.5h7.22l5.01 6.64Zm-1.2 18.86h1.96L7.05 3.54H4.96Z"/></svg><span class="reveal" aria-hidden="true"><span><b>@akhtarwidodo</b></span></span></a></li>
+      <li><a href="https://www.instagram.com/akhtarwidodo/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="2.15" fill="none"><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="5.8"/><circle cx="12" cy="12" r="4.6"/></g><circle cx="17.95" cy="6.12" r="1.26"/></svg><span class="reveal" aria-hidden="true"><span><b>@akhtarwidodo</b></span></span></a></li>
     </ul>
   </section>
   <div class="registration" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </main>
 
 <script>
-// A brief dwell on the first icon prevents fly-by labels. Reuse a single
-// caption while crossing the row, including when the pointer reverses.
+// Let the pointer choose the next link. A moving icon passing under a
+// stationary pointer must never open itself or steal the next click.
 (()=>{
- const bar=document.querySelector('.contact');
- let delay,reset,hot=false;
- function show(link,keyboard=false){
-   clearTimeout(delay);
-   clearTimeout(reset);
-   const reveal=()=>{
-     bar.toggleAttribute('data-instant',hot||keyboard);
-     bar.style.setProperty('--label-x',(link.offsetLeft+link.offsetWidth/2)+'px');
-     bar.dataset.label=link.dataset.label;
-     bar.setAttribute('data-show','');
-     hot=true;
-   };
-   if(hot||keyboard)reveal();
-   else delay=setTimeout(reveal,260);
+ const bar=document.querySelector('.contact'),links=[...bar.querySelectorAll('a')];
+ let active=null,pending=null,dwell;
+ const cancel=()=>{clearTimeout(dwell);pending=null};
+ function close(){
+   cancel();
+   active?.removeAttribute('data-open');
+   active=null;
  }
- function hide(){
-   clearTimeout(delay);
-   clearTimeout(reset);
-   bar.removeAttribute('data-instant');
-   bar.removeAttribute('data-show');
-   reset=setTimeout(()=>{hot=false},280);
+ function open(link,x){
+   cancel();
+   const step=parseFloat(getComputedStyle(bar).getPropertyValue('--target'));
+   const limit=Math.max(0,bar.parentElement.clientWidth+24-links.length*step);
+   link.style.setProperty('--limit',limit+'px');
+   const width=link.querySelector('b').getBoundingClientRect().width;
+   // When leaving a long address for a short handle, keep the pointer
+   // inside the new link throughout the handover.
+   const reach=x==null?0:x-bar.getBoundingClientRect().left-(links.indexOf(link)+1)*step+8;
+   link.style.setProperty('--expand',Math.min(limit,Math.max(Math.ceil(width),reach))+'px');
+   if(active!==link)active?.removeAttribute('data-open');
+   active=link;
+   link.setAttribute('data-open','');
  }
- for(const link of bar.querySelectorAll('a')){
-   link.addEventListener('pointerenter',e=>{
-     if(e.pointerType==='mouse'||(e.pointerType==='pen'&&!e.buttons))show(link);
-   });
-   link.addEventListener('focus',()=>{if(link.matches(':focus-visible'))show(link,true)});
+ bar.addEventListener('pointermove',e=>{
+   if(e.pointerType==='touch'||e.buttons)return;
+   const link=e.target.closest('a');
+   if(!link||link===active){cancel();return}
+   if(link===pending)return;
+   cancel();
+   pending=link;
+   dwell=setTimeout(()=>open(link,e.clientX),active?45:100);
+ });
+ bar.addEventListener('pointerleave',close);
+ bar.addEventListener('pointercancel',close);
+ bar.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')close()});
+ bar.addEventListener('focusin',e=>{
+   if(e.target.matches('a:focus-visible'))open(e.target)
+ });
+ bar.addEventListener('focusout',e=>{if(!bar.contains(e.relatedTarget))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ window.addEventListener('resize',()=>{if(active)open(active)});
+ window.addEventListener('blur',close);
+})();
+</script>
+<script>
+// Three fixed positions, five original SVGs. The queue replaces one
+// mark every two seconds without cloning SVGs or moving its neighbours.
+(()=>{
+ const row=document.querySelector('.client-marks'),marks=[...row.children];
+ const toggle=row.nextElementSibling,reduce=matchMedia('(prefers-reduced-motion:reduce)');
+ const slots=marks.slice(0,3),queue=marks.slice(3);
+ let column=0,paused=false,visible=true,timer;
+ slots.forEach((mark,i)=>{
+   mark.style.setProperty('--slot',i+1);
+   mark.setAttribute('data-shown','');
+ });
+ queue.forEach(mark=>mark.setAttribute('data-waiting',''));
+ row.setAttribute('data-ready','');
+ function swap(){
+   const outgoing=slots[column],incoming=queue.shift();
+   outgoing.removeAttribute('data-shown');
+   incoming.style.setProperty('--slot',column+1);
+   incoming.removeAttribute('data-waiting');
+   incoming.setAttribute('data-shown','');
+   queue.push(outgoing);
+   slots[column]=incoming;
+   column=(column+1)%slots.length;
  }
- bar.addEventListener('pointerleave',hide);
- bar.addEventListener('focusout',hide);
- bar.addEventListener('pointerdown',hide);
- document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
- window.addEventListener('blur',hide);
+ row.addEventListener('transitionend',e=>{
+   if(e.propertyName==='opacity'&&!e.target.hasAttribute('data-shown'))e.target.setAttribute('data-waiting','')
+ });
+ function sync(){
+   clearInterval(timer);
+   toggle.setAttribute('aria-label',reduce.matches?'Show next client':paused?'Resume client rotation':'Pause client rotation');
+   if(!paused&&!reduce.matches&&!document.hidden&&visible&&!document.querySelector('main').inert&&toggle.offsetWidth)
+     timer=setInterval(swap,2000);
+ }
+ toggle.addEventListener('click',()=>{
+   if(reduce.matches)swap();
+   else{paused=!paused;sync()}
+ });
+ new ResizeObserver(sync).observe(toggle);
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(row);
+ new MutationObserver(sync).observe(document.querySelector('main'),{attributes:true,attributeFilter:['inert']});
+ document.addEventListener('visibilitychange',sync);
+ reduce.addEventListener('change',sync);
+ sync();
 })();
 </script>
 <script>

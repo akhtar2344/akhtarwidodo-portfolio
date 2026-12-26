@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="revision" content="eaac7738991f">
+  <meta name="revision" content="e238317ed342">
   <meta charset="utf-8">
   <script>
   (function(){
@@ -501,7 +501,15 @@ main>section:last-of-type{flex:none}
 }
 @media(max-width:42.5rem){
  main{min-height:calc(100svh - max(3.85rem,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 1rem))}
- header{flex-grow:1.34;align-content:start;grid-template-rows:auto auto minmax(9px,1fr)}
+ /* One gap from the role to the copy and again from the copy to
+    the rule. Any remaining grid space belongs below the rule. */
+ header{
+   --about-gap:clamp(.625rem,calc(7svh - 1.875rem),1.5rem);
+   flex-grow:1.34;align-content:start;
+   grid-template-rows:auto auto minmax(calc(var(--about-gap) + 5px),1fr)
+ }
+ #bio .intro{padding-top:var(--about-gap)}
+ header:after{align-self:start;margin-top:var(--about-gap)}
  main>section{padding-top:.42rem}
 }
 @media(max-width:34rem){
@@ -610,8 +618,8 @@ html.returning.over-room{background:transparent}
  }
  main{min-height:calc(100svh - var(--top) - var(--bottom) - 1px)}
  .registration{inset-block:-.78rem -.58rem}
- .intro{font-size:.88rem;line-height:1.32;padding-top:.55rem;text-wrap:pretty}
- header{flex-grow:1.27}
+ .intro{font-size:.88rem;line-height:1.32;text-wrap:pretty}
+ header{flex-grow:.8}
  h2{margin-bottom:.19rem;line-height:1.29}
  .experience .row{padding-block:0;min-height:clamp(2.58rem,5.85svh,3.1rem)}
  .experience .role{line-height:1.23}
@@ -628,7 +636,7 @@ html.returning.over-room{background:transparent}
  h2{margin-bottom:.02rem;line-height:1.22}
  .experience .row{min-height:2.31rem}
  .experience .role,.experience .employer{line-height:1.16}
- .intro{font-size:.82rem;line-height:1.23;padding-top:.35rem}
+ .intro{font-size:.82rem;line-height:1.23}
  .education{--row:1.48rem}
  section[aria-labelledby=independent]{--row:1.62rem}
  .games h3{min-height:1.45rem}

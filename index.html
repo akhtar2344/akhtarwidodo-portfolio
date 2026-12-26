@@ -1,11 +1,20 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="revision" content="c8f6c75420f9">
+  <meta name="revision" content="40815a735bd4">
   <meta charset="utf-8">
   <script>
   (function(){
     const dest=location.hash.slice(1);
+    // A direct Room visit can return via a temporary iframe and then
+    // navigate home. Neither document should replay the first load.
+    const previous=document.referrer && new URL(document.referrer);
+    const returning=previous && previous.origin===location.origin &&
+      /\/room(?:\.html)?\/?$/.test(previous.pathname);
+    if(!dest && !returning && window.frameElement?.id!=='return-paper' &&
+       performance.getEntriesByType('navigation')[0]?.type!=='back_forward' &&
+       matchMedia('(prefers-reduced-motion:no-preference)').matches)
+      document.documentElement.classList.add('printing');
     if(['room','contact','about','product','work'].includes(dest))
       location.replace('room.html'+location.search+(dest==='room'?'':location.hash))
   })();
@@ -541,6 +550,37 @@ main>section:last-of-type{flex:none}
  .experience .row{min-height:2.22rem}
 }
 
+/* One pass over whole blocks, with the final layout reserved from frame one. */
+@media (prefers-reduced-motion:no-preference){
+ .printing header>div:first-child,
+ .printing header:after,
+ .printing main>section{
+   animation:ink-settle 560ms cubic-bezier(.21,.65,.22,1) var(--beat,0ms) backwards
+ }
+ .printing header:after{--beat:80ms}
+ .printing section:nth-of-type(1){--beat:104ms}
+ .printing section:nth-of-type(2){--beat:150ms}
+ .printing section:nth-of-type(3){--beat:194ms}
+ .printing section:nth-of-type(4){--beat:234ms}
+ .printing section:nth-of-type(5){--beat:270ms}
+ .printing .impression{
+   transform-origin:66% 38%;
+   animation:press-mark 610ms cubic-bezier(.21,.62,.21,1) backwards
+ }
+ .printing .registration{animation:register 450ms ease-out backwards}
+ @keyframes ink-settle{
+   from{opacity:0;transform:translateY(7px);filter:blur(2.8px)}
+   70%{opacity:.97;filter:blur(0)}
+   to{opacity:1;transform:none;filter:none}
+ }
+ @keyframes press-mark{
+   from{opacity:0;transform:translateY(-4px) scale(1.07) rotate(2deg);filter:blur(1.5px) drop-shadow(-2px 5px 3px #302b243d)}
+   64%{opacity:1;filter:blur(0) drop-shadow(0 .5px .5px #302b240d)}
+   to{opacity:1;transform:none;filter:none}
+ }
+ @keyframes register{from{opacity:0}to{opacity:.54}}
+}
+
 /* The right tip folds behind the cut in the paper. Only that facet
    changes angle, so the pressed stock stays flush with the text. */
 #door{display:grid;place-items:center;align-self:start;min-width:48px;min-height:46px;margin-top:1px;position:relative;cursor:pointer;touch-action:manipulation}
@@ -989,6 +1029,15 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
  door.addEventListener('pointerup',()=>{down=false;update()});
  window.addEventListener('blur',clear);
  reduced.addEventListener('change',update);
+ const root=document.documentElement;
+ if(root.classList.contains('printing')){
+   // Start flush and let the existing hinge take over, including early hover.
+   position=-.54;paint();update();
+   const settle=()=>root.classList.remove('printing');
+   setTimeout(settle,950);
+   door.addEventListener('click',settle,{once:true});
+   window.addEventListener('pagehide',settle,{once:true})
+ }
  new MutationObserver(update).observe(door,{attributes:true,attributeFilter:['aria-busy']});
 })();
 </script>

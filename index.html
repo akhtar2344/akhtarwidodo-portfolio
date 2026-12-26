@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="revision" content="933d874299f3">
+  <meta name="revision" content="76a7a7ec7e13">
   <meta charset="utf-8">
   <script>
   (function(){
@@ -254,6 +254,7 @@ section[aria-labelledby="clients"]{align-items:center}
 .entry strong{white-space:nowrap}
 .detail,.end{color:var(--muted)}
 .end{margin-left:auto;flex:none;white-space:nowrap;font-size:.89rem;letter-spacing:-.014em;font-variant-numeric:tabular-nums}
+.experience .entry{align-items:center}
 .employer{display:inline-flex;align-items:center}
 .employer svg{width:1.125rem;height:1.125rem;margin-right:.5rem;fill:currentColor;overflow:visible}
 .action .end{display:flex;align-items:center}
@@ -350,11 +351,11 @@ section[aria-labelledby="clients"]{align-items:center}
  .contact svg,.contact li:first-child svg{width:.92rem;height:.92rem}
 }
 @media(max-width:34rem){
- .experience .row{align-items:baseline;min-height:3.45rem;padding-block:.3rem}
+ .experience .row{align-items:flex-start;min-height:3.45rem;padding-block:.3rem}
  .experience .entry{display:block}
  .role{display:block;margin-left:1.625rem;font-size:.88rem;line-height:1.35}
  .experience .comma{display:none}
- .experience .end{line-height:1.45}
+ .experience .end{line-height:1.39rem}
  .detail{font-size:.88rem}
  .employer .long{white-space:normal}
  .games .action:before{left:.18rem}
@@ -368,13 +369,15 @@ section[aria-labelledby="clients"]{align-items:center}
  .detail{font-size:.845rem}
 }
 @media(max-width:21.5rem){
+ .detail{font-size:.825rem}
+ .action .entry{column-gap:.23em}
+ .games .action{padding-left:1.1rem}
+}
+@media(max-width:29.5rem){
  .contact a{width:44px;justify-content:center}
  .contact svg,.contact li:first-child svg{width:1.1rem;height:1.1rem}
  .contact span{display:none}
  .contact{justify-content:start;gap:.4rem;margin-left:-.8rem}
- .action .entry{column-gap:.23em}
- .games .action{padding-left:1.1rem}
- .detail{font-size:.825rem}
 }
 @media(max-height:730px) and (min-width:42.51rem){
  :root{--gap:1.6rem}
@@ -550,7 +553,7 @@ html.visiting #door{visibility:hidden}
     <h2 id="elsewhere">Elsewhere</h2>
     <ul class="contact" role="list"><li><a href="mailto:Akhtar_26001023@utp.edu.my" aria-label="Email Akhtar" title="Email Akhtar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 5.25A2.25 2.25 0 0 1 3.6 3.45L12 9.75 20.4 3.45A2.25 2.25 0 0 1 24 5.25V19.5A1.5 1.5 0 0 1 22.5 21H18.75V11.25L12 16.31 5.25 11.25V21H1.5A1.5 1.5 0 0 1 0 19.5Z"/></svg><span>Email</span></a></li>
 <li><a href="https://www.linkedin.com/in/akhtarwidodo" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3.15 1h17.7A2.15 2.15 0 0 1 23 3.15v17.7A2.15 2.15 0 0 1 20.85 23H3.15A2.15 2.15 0 0 1 1 20.85V3.15A2.15 2.15 0 0 1 3.15 1ZM4.3 9.38h3.24v10.35H4.3ZM5.92 4.23a1.88 1.88 0 1 0 0 3.76 1.88 1.88 0 1 0 0-3.76ZM9.56 9.38h3.08v1.42h.04c.43-.81 1.49-1.68 3.06-1.68 3.27 0 3.88 2.16 3.88 4.96v5.65H16.4v-5.01c0-1.2-.03-2.75-1.68-2.75-1.68 0-1.94 1.31-1.94 2.66v5.1H9.56Z"/></svg><span>LinkedIn</span></a></li>
-<li><a href="https://x.com/akhtarwidodo" target="_blank" rel="noopener noreferrer" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M18.9 1.5h3.5l-7.65 8.75L23.75 22.5h-7.06l-5.53-7.3-6.4 7.3H1.3l8.24-9.41L.9 1.5h7.22l5.01 6.64Zm-1.2 18.86h1.96L7.05 3.54H4.96Z"/></svg><span>X</span></a></li><li class="instagram"><a href="https://www.instagram.com/akhtarwidodo/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="2.15" fill="none"><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="5.8"/><circle cx="12" cy="12" r="4.6"/></g><circle cx="17.95" cy="6.12" r="1.26"/></svg><span>Instagram</span></a></li></ul>
+<li><a href="https://x.com/akhtarwidodo" target="_blank" rel="noopener noreferrer" aria-label="X, @akhtarwidodo" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M18.9 1.5h3.5l-7.65 8.75L23.75 22.5h-7.06l-5.53-7.3-6.4 7.3H1.3l8.24-9.41L.9 1.5h7.22l5.01 6.64Zm-1.2 18.86h1.96L7.05 3.54H4.96Z"/></svg><span>@akhtarwidodo</span></a></li><li class="instagram"><a href="https://www.instagram.com/akhtarwidodo/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="2.15" fill="none"><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="5.8"/><circle cx="12" cy="12" r="4.6"/></g><circle cx="17.95" cy="6.12" r="1.26"/></svg><span>Instagram</span></a></li></ul>
   </section>
   <div class="registration" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </main>

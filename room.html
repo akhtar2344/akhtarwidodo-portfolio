@@ -9,7 +9,7 @@
 <link rel="icon" href="/aw-favicon.svg?v=ebd352b7f305" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/aw-apple-touch-icon.png?v=ebd352b7f305" sizes="180x180">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta name="revision" content="f64c75883609">
+<meta name="revision" content="93fa0a785df0">
 <meta name="theme-color" content="#0d0914">
 <link rel="preload" as="image" href="p-portrait.webp?v=ebd352b7f305" media="(max-aspect-ratio:74/100)" fetchpriority="high">
 <link rel="preload" as="image" href="p-interior.webp?v=ebd352b7f305" fetchpriority="high">
@@ -310,82 +310,20 @@ body:not([data-view=""]):not([data-view="contact"]) #motes i{animation-play-stat
   #stage header button{filter:drop-shadow(0 1px 3px #08050bc9)}
   [data-view=""] .shade.t{background:linear-gradient(#0d0914e3,#0d091475 48%,transparent)}
 }
-/* The lift is cut into the original wall. The entrance stays in room
-   coordinates. The shaft takes over only when both jambs leave frame. */
+/* The doors and cabin stay registered to the original room. */
 #hall .bay{width:100%;height:100%}
-#hall .room_{background:#171118}
 #hall .leaf,#hall .lk{transition:none}
 #guard{position:absolute;width:512px;height:496px;max-width:none}
-#carriage{position:absolute;inset:0}
-#carriage img{display:block;width:100%;height:100%;transform:none}
-#floor-sign{position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);display:flex;gap:5px;align-items:center;
- padding:4px 10px;border-radius:1px;background:#120e10;color:#ffd2a3;box-shadow:inset 0 .6px .5px #000,0 .7px .6px #d9bfa044;
- font:500 11px/1.05 "Space Grotesk",sans-serif;text-shadow:0 0 4px #ef8f3f90}
-#floor-sign i{display:block;width:5px;height:5px;border-right:1px solid;border-bottom:1px solid;transform:translateY(-1px) rotate(45deg)}
-#well,#shaft,.landing,.landing:after,#landings{position:absolute;inset:0}
-#well{transform:translateY(100%);background:#151019}
-#shaft,.landing{overflow:hidden}
-.landing{background:#120e14}
-.landing img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 46%}
-.landing:after{content:"";background:linear-gradient(#0b080de6,transparent 20%,transparent 58%,#100b1180 81%,#080509e8),
-  linear-gradient(90deg,#0e0b1361,transparent 37%,transparent 67%,#0f0b1291)}
-.lintel{position:absolute;left:0;right:0;top:0;height:8vh;pointer-events:none;
-background:linear-gradient(#0a0810 0%,#332a2b 10%,#100e12 12%,#171418 48%,#433b38 53%,#0e0c10 56%,#151114 87%,#302a28 88%,#09080c);
-box-shadow:0 -2vh 5vh #07060bd6,0 2vh 5vh #07060bb5}
-#well>.lintel{top:-8vh;box-shadow:0 -2vh 5vh #07060bd6}
-.lintel:before{content:"";position:absolute;top:62%;left:23%;right:23%;height:4%;background:#ffcf97;box-shadow:0 0 1vh #ffc18778}
-#shaft>.lintel{margin-top:-4vh}
-#landings{z-index:8;visibility:hidden;opacity:0;transition:opacity .16s,visibility 0s .17s;
-  touch-action:none;user-select:none;-webkit-user-select:none;color:#fff8ea;--gx:clamp(24px,4.2vw,85px);
-  --bottom:max(calc(4.4vh + env(safe-area-inset-bottom,0px)),22px)}
-#landings.show{visibility:visible;opacity:1;transition:opacity .37s}
-.floor-head{position:absolute;left:var(--gx);right:var(--gx);top:calc(14px + env(safe-area-inset-top,0px));height:44px;display:flex;align-items:center;gap:4.5vw}
-.floor-head h2{font-size:clamp(18px,1.55vw,28px);font-weight:500;letter-spacing:-.045em}
-#genres{display:flex;gap:clamp(14px,2.2vw,42px);align-items:center}
-#genres button{line-height:42px;font-size:clamp(14px,1.13vw,20px);letter-spacing:-.025em;color:#ede6e1a6;transition:color .2s}
-#genres [aria-pressed=true],#genres button:hover{color:#fffcf4}
-#genres [aria-pressed=true]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
-.plaque{position:absolute;left:var(--gx);bottom:var(--bottom);max-width:85%}
-.plaque span{display:flex;align-items:center;gap:14px;font-size:clamp(15px,1.42vw,25px);letter-spacing:-.027em;color:#f5eee2df}
-.plaque b{color:#ffd5a8;font:500 .84em/1.1 ui-monospace,monospace;letter-spacing:.03em;border-right:1px solid #ffe8c659;padding-right:14px}
-.plaque h3{font-size:clamp(52px,min(7.5vw,12vh),154px);line-height:.99;letter-spacing:-.067em;margin:8px 0 0 -.055em}
-.plaque.long h3{font-size:clamp(44px,min(6.4vw,11vh),126px)}
-#selector{position:absolute;top:50%;transform:translateY(-50%);right:calc(var(--gx) - 12px);display:flex;flex-direction:column;align-items:center}
-#selector button{position:relative;min-width:50px;min-height:clamp(44px,6.4vh,72px);text-align:center;
- font:400 clamp(14px,1.15vw,19px)/1 ui-monospace,monospace;letter-spacing:.01em;color:#f6ede5b3;transition:color .27s}
-#selector button[aria-pressed=true],#selector button:hover:enabled{color:#ffdbb3;text-shadow:0 0 14px #ffac7159}
-#selector button[aria-pressed=true]:before{content:"";position:absolute;left:-13px;width:12px;height:2px;background:currentColor;top:calc(50% - 1px);box-shadow:0 0 8px #ffba74}
-#selector button:disabled{opacity:.35;cursor:default}
-#selector svg{display:block;width:18px;fill:none;stroke:currentColor;stroke-width:1.65;margin:auto}
-#landings button:focus-visible{color:#fff;text-shadow:0 0 8px #ffd9b0}
-#landings button:focus-visible svg{filter:drop-shadow(0 0 4px #ffd9b0)}
-body[data-view=work] #close{color:#fff9ee}
-@media(max-aspect-ratio:9/10){
-  .landing img{top:4%;height:80%;object-position:50% 48%;mask-image:linear-gradient(transparent,black 12%,black 78%,transparent)}
-  .landing:after{background:linear-gradient(#110d13a3,transparent 31%,transparent 54%,#110d13ad 74%,#110d13 94%)}
-  #landings{--gx:6vw;--bottom:max(3vh,calc(12px + env(safe-area-inset-bottom,0px)))}
-  .floor-head{flex-direction:column;align-items:flex-start;gap:5px;height:auto}
-  .floor-head h2{height:44px;display:flex;align-items:center;font-size:21px}
-  #genres{gap:6vw}
-  .plaque{bottom:calc(var(--bottom) + 78px);max-width:91%}
-  .plaque h3{font-size:min(14vw,9vh)}
-  .plaque.long h3{font-size:min(9.85vw,6vh)}
-  .plaque span{font-size:clamp(14px,3.8vw,21px)}
-  #selector{top:auto;left:calc(var(--gx) - 9px);right:calc(var(--gx) - 9px);bottom:var(--bottom);flex-direction:row;justify-content:space-between;transform:none}
-  #selector button{min-width:min(12vw,54px);min-height:48px}
-  #selector button[aria-pressed=true]:before{top:1px;left:calc(50% - 8px);width:16px}
-}
-@media(max-height:480px) and (orientation:landscape){
-  #landings{--gx:25px;--bottom:15px}
-  .floor-head{top:9px}
-  #selector{top:54%;right:max(14px,env(safe-area-inset-right,0px))}
-  #selector button{min-height:11vh;font-size:13px}
-  .plaque h3,.plaque.long h3{font-size:10vh;margin-top:3px}
-  .plaque span{font-size:13px}
-}
-body[data-view=work] header{visibility:hidden;opacity:0;transition:opacity .18s,visibility 0s .18s}
 #hall .dr,#hall .room_{overflow:hidden}
-#well>.lintel{box-shadow:0 -1vh 3vh #07060bd6}
+#hall .room_ img{transform:none}
+#hall .room_:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 52% 31% at 50% 44%,#140e10c4,transparent)}
+/* Set the lettering at screen resolution once the camera reaches the doors. */
+#work-note{position:absolute;inset:0;display:grid;place-content:center;text-align:center;
+ opacity:0;pointer-events:none;color:#fff4df;text-shadow:0 1px 5px #10090999}
+#work-note h2{font-size:1.68em;line-height:1.15;letter-spacing:-.055em}
+#work-note p{margin-top:.65em;font-size:1em;line-height:1.42;letter-spacing:-.018em;font-weight:400;color:#e1cec0}
+body[data-view=work] #close{color:#fff9ee}
+body[data-view=work] header{visibility:hidden;opacity:0;transition:opacity .18s,visibility 0s .18s}
 #art-shc{backface-visibility:hidden}
 
 /* Front boards sit on their original rays through the camera. */
@@ -707,6 +645,10 @@ body[data-view=work] header{visibility:hidden;opacity:0;transition:opacity .18s,
 
 <section class="sr" id="abouttext" aria-label="About"><p id="live" aria-live="polite"></p></section>
 <nav aria-label="Rooms"></nav>
+<section id="work-note" aria-hidden="true" aria-labelledby="work-heading">
+ <h2 id="work-heading">Work in progress</h2>
+ <p>I’m curating past projects<br>and building new ones.</p>
+</section>
 <button id="close" aria-label="Back to the room"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2 2 14" stroke="currentColor" stroke-width="1.5"/></svg></button>
 <nav id="shelfnav" aria-label="Contact"></nav>
 <div id="desk" role="dialog" aria-label="Book a call" hidden>
@@ -1502,27 +1444,15 @@ function tuckRecords(){
   for(const b of $$('#grid [aria-pressed=true]'))b.setAttribute('aria-pressed','false')
 }
 
-let hall,well,cabin,controls,guide,shaft,level=0,filter='All',requestLevel=0,destination=0,changing=null;
-const floors=SHELF.work.items.filter(p=>p.t);
-const floorId=i=>'B0'+(i+1);
-const landings=new Map();
-function landing(i){
-  if(!landings.has(i)){
-    const e=document.createElement('div'),img=new Image();
-    e.className='landing';img.alt='';img.decoding='async';
-    img.src='lift_b'+i+'.webp?v=ebd352b7f305';
-    e.append(img);
-    landings.set(i,{e,ready:decodeFirst(img)});
-  }
-  return landings.get(i)
-}
+let hall;
+const workNote=$('#work-note');
 function installLift(){
   // This frame uses the very same perspective crop as the lobby. The
   // foreground plate above the moving leaves preserves the two silhouettes.
   hall=document.createElement('div');hall.id='hall';hall.hidden=true;
   Object.assign(hall.style,{left:doorX-doorW/2+'px',top:doorY-doorH/2+'px',width:doorW+'px',height:doorH+'px'});
   hall.innerHTML=`<div class="bay">
-    <div class="room_"><div id="carriage"><img src="w_none.webp" alt=""><div id="floor-sign"><i></i>G</div></div></div>
+    <div class="room_"><img src="w_none.webp" alt=""></div>
     <div class="dr">
       <div class="leaf r"><img src="lift_r.webp?v=ebd352b7f305" alt=""></div>
       <div class="leaf l"><img src="lift_l.webp?v=ebd352b7f305" alt=""><img class="lk" src="lift_k.webp?v=ebd352b7f305" alt=""></div>
@@ -1531,142 +1461,38 @@ function installLift(){
     <img id="guard" src="lift_guard.webp?v=ebd352b7f305" alt="">`;
   room.insertBefore(hall,bench);
   Object.assign($('#guard').style,{left:1168-doorX+doorW/2+'px',top:288-doorY+doorH/2+'px'});
-  cabin=$('#carriage');
-  well=document.createElement('div');well.id='well';well.hidden=true;
-  well.innerHTML='<div id="shaft"></div><i class="lintel"></i>';
-  world.append(well);shaft=$('#shaft');
-  controls=document.createElement('section');controls.id='landings';controls.inert=true;
-  controls.setAttribute('aria-label','Selected work');
-  controls.innerHTML=`<div class="floor-head"><h2>Selected work</h2>
-    <div id="genres" role="group" aria-label="Filter projects">${SHELF.work.tabs.map(g=>'<button data-filter="'+g+'">'+g+'</button>').join('')}</div></div>
-    <div class="plaque" aria-live="polite" aria-atomic="true"></div>
-    <div id="selector" role="group" aria-label="Lift controls">
-    <button data-step="-1" aria-label="Previous project"><svg viewBox="0 0 24 24"><path d="M4 14l8-8 8 8"/></svg></button>
-    ${floors.map((q,i)=>'<button data-floor="'+i+'" aria-label="'+floorId(i)+' · '+q.t+'">'+floorId(i)+'</button>').join('')}
-    <button data-step="1" aria-label="Next project"><svg viewBox="0 0 24 24"><path d="M4 10l8 8 8-8"/></svg></button></div>`;
-  $('#sheet').after(controls);guide=controls.querySelector('.plaque');
-  controls.onclick=e=>{
-    const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.filter){
-      filter=b.dataset.filter;
-      const ids=available();visit(ids.includes(destination)?destination:ids[0])
-    }else if(b.dataset.step)stepFloor(+b.dataset.step);
-    else visit(+b.dataset.floor)
-  };
-  let lastWheel=-1000,total=0,finger=null;
-  controls.addEventListener('wheel',e=>{
-    e.preventDefault();
-    const n=performance.now();
-    if(n-lastWheel<410)return;
-    total+=e.deltaY*(e.deltaMode?28:1);
-    if(Math.abs(total)>37){lastWheel=n;stepFloor(Math.sign(total));total=0}
-  },{passive:false});
-  controls.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||e.target.closest('button'))return;
-    finger=[e.clientX,e.clientY];controls.setPointerCapture(e.pointerId)
-  });
-  controls.onpointercancel=()=>finger=null;
-  controls.onpointerup=e=>{
-    if(!finger)return;
-    const x=finger[0]-e.clientX,y=finger[1]-e.clientY;finger=null;
-    const d=Math.abs(y)>=Math.abs(x)?y:x;
-    if(Math.abs(d)>30)stepFloor(Math.sign(d))
-  };
-  addEventListener('keydown',e=>{
-    if(sheet!=='work'||e.metaKey||e.ctrlKey||e.altKey)return;
-    const k=e.key.toLowerCase(),d=['arrowup','arrowleft','w','a','pageup'].includes(k)?-1:['arrowdown','arrowright','s','d','pagedown'].includes(k)?1:0;
-    if(d){e.preventDefault();if(!e.repeat)stepFloor(d)}
-  });
 }
-function available(){
-  return floors.flatMap((q,i)=>filter==='All'||q.g===filter?[i]:[])
-}
-function stepFloor(dir){
-  const ids=available(),i=ids.indexOf(destination);
-  if(i>=0&&ids[i+dir]!==undefined)visit(ids[i+dir])
-}
-function signs(){
-  const ids=available(),p=floors[level];
-  for(const b of controls.querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',b.dataset.filter===filter);
-  for(const b of controls.querySelectorAll('[data-floor]')){
-    b.setAttribute('aria-pressed',+b.dataset.floor===level);
-    b.hidden=!ids.includes(+b.dataset.floor)
-  }
-  for(const b of controls.querySelectorAll('[data-step]'))b.disabled=!ids.includes(ids[ids.indexOf(level)+Number(b.dataset.step)]);
-  guide.innerHTML='<span><b>'+floorId(level)+'</b>'+p.d+'</span><h3>'+p.t+'</h3>';
-  guide.classList.toggle('long',p.t.length>10)
-}
-function finishRide(){
-  if(!changing)return;
-  for(const a of changing){a.onfinish=null;a.cancel()}
-  changing=null;shaft.replaceChildren(landing(level).e);
-}
-async function visit(i){
-  if(sheet!=='work'||!floors[i])return;
-  destination=i;
-  const seq=++requestLevel,arriving=landing(i);
-  const loaded=await arriving.ready;
-  if(seq!==requestLevel||sheet!=='work')return;
-  if(!loaded){
-    landings.delete(i);destination=level;filter='All';signs();return
-  }
-  // Keep the moving seam continuous during rapid keypresses. Coalesce
-  // any pending stops and go directly to the latest requested floor.
-  if(changing)return;
-  const leaving=landing(level).e,d=Math.sign(i-level);
-  level=i;signs();
-  if(!d||calm.matches){shaft.replaceChildren(arriving.e);return}
-  const beam=document.createElement('i');beam.className='lintel';
-  shaft.append(arriving.e,beam);
-  const duration=725,travel={duration,easing:'cubic-bezier(.54,.02,.23,1)',fill:'both'};
-  const translate=(q,a,b)=>q.animate([a,b].map(y=>({transform:'translate3d(0,'+y*vh/100+'px,0)'})),travel);
-  const pass=translate(beam,d>0?100:0,d>0?0:100);
-  changing=[translate(leaving,0,-d*100),translate(arriving.e,d*100,0),pass,
-    guide.animate([{opacity:0,transform:'translateY('+d*17+'px)'},{opacity:1,transform:'none'}],{duration:350,delay:315,fill:'backwards',easing:'ease-out'})];
-  pass.onfinish=()=>{
-    finishRide();
-    if(destination!==level)visit(destination)
-  }
-}
-function prepareWork(){
-  if(trip.u&&trip.m==='work'&&shaft.firstChild)return;
-  ++requestLevel;finishRide();filter='All';destination=level=0;
-  shaft.replaceChildren(landing(level).e);signs()
-}
-// First walk to the original threshold. The second push passes between
-// fully separated leaves. During the descent only the shaft moves.
+// Stop at the threshold. The same timeline runs backwards on exit.
 const dockX=1427,dockY=535;
+function doorScale(start){
+  return Math.max(start*1.25,vw/800,Math.min(Math.max(vh/323,1.60),vw/196))
+}
 function workLens(a,u){
-  const walk=ease(seg(u,0,.40)),enter=ease(seg(u,.387,.696));
-  const start=a[3]/K,first=Math.max(start*1.13,vw/(2*(1920-dockX)),Math.min(.86*vh/doorH,1.13*vw/doorW));
-  const stop=Math.max(vw/131,vh/182);
-  // Interpolate both projected edges linearly during the approach.
-  // A logarithmic zoom here can reveal empty space on a wide display.
-  const s=lerp(start,first,walk)*Math.pow(stop/first,enter);
+  const walk=ease(seg(u,0,.66)),start=a[3]/K;
+  const s=lerp(start,doorScale(start),walk);
   const x=lerp(a[4]+(dockX-960)*start,vw*.5,walk);
   const y=lerp(a[5]+(dockY-master[5])*start,vh*.5,walk);
   return [...HOME,s*K,x-(dockX-960)*s,y-(dockY-master[5])*s]
 }
 function ride(u){
-  const unseal=ease(seg(u,.296,.542)),lower=ease(seg(u,.662,.997));
+  const unseal=ease(seg(u,.46,.91));
   return [
-    {opacity:ease(seg(u,.12,.342))},
-    {transform:'rotate('+90*ease(seg(u,.20,.34))+'deg)'},
+    {opacity:ease(seg(u,.17,.48))},
+    {transform:'rotate('+90*ease(seg(u,.29,.52))+'deg)'},
     {transform:'translate3d('+(-73*unseal)+'%,0,0)'},
     {transform:'translate3d('+(73*unseal)+'%,0,0)'},
-    {transform:'translate3d(0,'+(-lower*1.17*vh/Math.max(vw/131,vh/182))+'px,0)'},
-    {transform:'translate3d(0,'+(117*(1-lower))+'%,0)'},
-    {opacity:1-ease(seg(u,.16,.39))}
+    {opacity:ease(seg(u,.685,1))},
+    {opacity:1-ease(seg(u,.24,.58))}
   ]
 }
-function carParts(){return [hall,$('#hall .lk'),$('#hall .l'),$('#hall .r'),cabin,well,air]}
+function carParts(){return [hall,$('#hall .lk'),$('#hall .l'),$('#hall .r'),workNote,air]}
 function carStill(u){
-  hall.hidden=u===0||u===1;well.hidden=u===0;
+  hall.hidden=u===0;
   const frames=ride(u);
   carParts().forEach((el,i)=>Object.assign(el.style,frames[i]))
 }
 function carMove(samples,play){
-  hall.hidden=well.hidden=false;
+  hall.hidden=false;
   const frames=samples.map(({u})=>ride(u));
   carParts().forEach((el,i)=>play(el,frames.map(f=>f[i])))
 }
@@ -1675,14 +1501,8 @@ function sheetShow(m){
   if(sheet===m)return;
   const sh=$('#sheet'),was=sheet;sheet=m;
   if(was==='product'){closeSort?.();tuckRecords()}
-  if(was==='work'){
-    ++requestLevel;finishRide();controls.inert=true;controls.classList.remove('show')
-  }
-  if(m==='work'){
-    controls.inert=false;controls.classList.add('show');
-    const i=available().indexOf(level);if(i>=0&&i+1<available().length)landing(available()[i+1]);
-    return
-  }
+  workNote.setAttribute('aria-hidden',m!=='work');
+  if(m==='work')return;
   if(m==='product'){
     products();sh.scrollTop=0;
       sh.classList.remove('can-hover');
@@ -1801,7 +1621,7 @@ function eye(m){
 /* the browser's own bars take the colour the picture fades into */
 for(const c of ['#0d0914']){let t=document.querySelector('meta[name=theme-color]');if(!t){t=document.createElement('meta');t.name='theme-color';document.head.append(t)}t.content=c}
 let cam=master,Z=cam;
-const trip={m:'about',u:0,to:0,goal:0,a:0,t:1,next:''},DUR={about:1.12,product:.72,contact:.93,work:2.36};
+const trip={m:'about',u:0,to:0,goal:0,a:0,t:1,next:''},DUR={about:1.12,product:.72,contact:.93,work:1.55};
 const push=t=>t*t*(4.75-5.5*t+1.75*t*t);
 const lensAt=(a,b,k)=>{
   const s=a[3]*Math.pow(b[3]/a[3],k),w=Math.abs(b[3]-a[3])<.0001?k:(s-a[3])/(b[3]-a[3]);
@@ -1849,12 +1669,7 @@ function startFlight(t){
   display.hidden=false;
   play(camera,samples.map(({x,y,s})=>({transform:shift(x,y,s)})));
   play(display,samples.map(({x,y,s})=>({transform:shift(x+sx*1920*s,y+sy*1200*s,w*2*s)})));
-  if(t.m==='work'){
-    carMove(samples,play);
-    const fade=samples.map(({u})=>({opacity:1-ease(seg(u,.985,1))}));
-    play(room,fade);
-    play(display,fade);
-  }
+  if(t.m==='work')carMove(samples,play);
   if(about){
     const scans=samples.map(({u})=>game.scan(u));
     for(const key of ['signal','directory','writing','glaze','bounce']){
@@ -1887,7 +1702,7 @@ function travel(dt){
   t.u=t.t>=.99999?t.to:lerp(t.a,t.to,t.m==='work'?t.t:push(t.t));
   if(t.u===t.to){if(motion)clearFlight();else dirty=true}
 }
-function depart(m){if(m==='contact')primeBooks();if(m==='product')products();last=performance.now();trip.m=m;trip.to=1;if(m==='work')prepareWork();Z=eye(m);if(m==='about'){game.open(0)}}
+function depart(m){if(m==='contact')primeBooks();if(m==='product')products();last=performance.now();trip.m=m;trip.to=1;Z=eye(m);if(m==='about'){game.open(0)}}
 const proj=(c,x,y,z)=>[c[4]+c[3]*(x-c[0])/(y-c[1]),c[5]-c[3]*(z-c[2])/(y-c[1])];
 const ray=(c,px,py)=>[(px-c[4])/c[3],-(py-c[5])/c[3]];
 const fitS=1,dpr=1,at=e=>[e.clientX,e.clientY];
@@ -1895,6 +1710,7 @@ function fit(){vw=innerWidth;vh=innerHeight;document.body.classList.toggle('phon
 function place(){
   if(motion&&(innerWidth!==vw||innerHeight!==vh)){trip.restart=true;clearFlight()}
   fit();Z=eye(trip.m);cam=shot();
+  workNote.style.fontSize=Math.min(30,8.65*doorScale(eye('')[3]/K))+'px';
 
   const glass=1920*screenPos[2]*eye('about')[3]/K;
   display.style.setProperty('--column',Math.min(785,Math.round(960*.895*vw/glass))+'px');
@@ -2699,9 +2515,7 @@ function project(){
   const s=cam[3]/K,x=cam[4]-960*s,y=cam[5]-master[5]*s;
   const work=trip.m==='work'?trip.u:0,contact=trip.m==='contact'?trip.u:0;
 
-  const fade=1-ease(seg(work,.985,1));
   camera.style.transform=shift(x,y,s);
-  room.style.opacity=fade;
   document.body.classList.toggle('at-bench',!trip.u&&!mode);
   carStill(work);
   if(contact||!detail.hidden){
@@ -2709,10 +2523,9 @@ function project(){
     detail.hidden=!contact
   }
   const [a,v,w,h]=screenPos,L=x+1920*s*a,T=y+1200*s*v,W=s*1920*w,H=s*1200*h;
-  display.hidden=!fade||L+W<=0||L>=vw||T>=vh||T+H<=0;
+  display.hidden=L+W<=0||L>=vw||T>=vh||T+H<=0;
   if(!display.hidden){
     display.style.transform=shift(L,T,W/960);
-    display.style.opacity=fade;
     if(dirty||trip.u===0||trip.u===1){
       // Keep the same rows of phosphor throughout a camera move.
       display.style.setProperty('--raster',Math.min(6.8,Math.max(4.4,1.94*960/(1920*w*eye('')[3]/K)))+'px');
@@ -2782,7 +2595,6 @@ addEventListener('resize',()=>{place();wake()});
 for(const ev of ['keydown','pointerdown','pointerup','click','hashchange','wheel','focusin'])addEventListener(ev,wake,{passive:true});
 booksDom();
 intent('#n-product',products);
-intent('#n-work',()=>landing(0));
 intent('#change',game.tune);
 initDust(master);
 

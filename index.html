@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="revision" content="db1a79a66548">
+  <meta name="revision" content="b44890dc0310">
   <meta charset="utf-8">
   <script>
   (function(){
@@ -257,36 +257,17 @@ h2:after{content:"";height:5px;flex:1;background:var(--pin) left center/5px 5px 
 .row strong{flex:none}
 .end{margin-left:auto;white-space:nowrap;font-size:.84rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .employer{display:flex;align-items:center;gap:.52rem}
-.employer svg{width:1.25rem;height:1.25rem;fill:currentColor}
-.petronas{color:#009e92}
-.dc{color:#76a536}
+.employer svg{width:1.25rem;height:1.25rem;fill:#dfded9;overflow:visible}
+@media(forced-colors:active){
+ .employer svg{fill:CanvasText}
+ .employer g{filter:none}
+}
 .action{min-height:max(var(--row),2.35rem)}
 .action svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.5;fill:none;transition:transform .22s}
 .action:is(:hover,:focus-visible) :is(strong,svg),.contact a:is(:hover,:focus-visible){color:var(--red)}
 a.action:hover svg{transform:translate(1.5px,-1.5px)}
 button.action:hover svg{transform:rotate(90deg)}
 .short{display:none}
-.studies{position:relative}
-.studies h2{margin-bottom:.76rem}
-#caption{position:absolute;right:0;top:0;font-size:.79rem;line-height:1.065rem;background:var(--paper);color:var(--muted)}
-#caption:not(:empty){padding-left:.7rem}
-.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(.32rem,1vw,.7rem)}
-.strip button{position:relative;display:block;width:100%;aspect-ratio:1.28;border-radius:3px;transition:transform .24s cubic-bezier(.22,.7,.26,1)}
-.strip img,.art img,.art video{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
-.strip img{position:absolute;inset:0}
-.strip button:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #19180c10;border-radius:inherit}
-.strip button:before{content:"";position:absolute;inset:-.34rem 0}
-.strip [data-work=rain] img{object-position:center 90%}
-[data-work=atlas]{background:#e1e3da;--size:70%}
-[data-work=coil]{background:#d5dfe6;--size:40%}
-.art[data-work=uds]{background:#293337;--size:57%}
-.art[data-work=ncj]{background:#1e2c3b;--size:53%}
-.mark img,.art.mark img{object-fit:contain;width:var(--size);height:80%;margin:auto}
-.art[data-work=atlas]{--size:57%}
-.art[data-work=coil]{--size:30%}
-@media(hover:hover){
- .strip button:hover{transform:translateY(-3px)}
-}
 .contact{display:flex;gap:4px;margin:-.16rem 0 -.5rem -12px}
 .contact a{display:grid;place-items:center;width:44px;height:44px;color:#484845}
 .contact svg{width:19px;height:19px;fill:currentColor}
@@ -310,7 +291,6 @@ button.action:hover svg{transform:rotate(90deg)}
  .action>span:not(.end){font-size:.884rem}
  .action .end{display:flex}
  .short{display:inline}.long{display:none}
- .strip button{aspect-ratio:1}
 }
 @media(max-width:23.5rem){
  body{padding-inline:1.15rem}
@@ -318,7 +298,6 @@ button.action:hover svg{transform:rotate(90deg)}
  .action strong{width:3rem}
  .action>span:not(.end){font-size:.84rem}
  .row{padding-block:.2rem}
- .strip{gap:.25rem}
 }
 @media(min-width:36.01rem) and (max-height:740px){
  body{padding-block:1.8rem}
@@ -330,7 +309,6 @@ button.action:hover svg{transform:rotate(90deg)}
 html:has(dialog[open]){overflow:hidden}
 #folio{
  --pad:clamp(1rem,4vw,2rem);
- --max-art:min(60svh,34rem);
  --frame:44rem;
  width:min(100%,calc(var(--frame) + 2 * var(--pad)));margin:auto;padding:0 var(--pad) 1.4rem;border:0;
  background:var(--paper);color:var(--ink);max-height:100vh;max-height:100dvh;overscroll-behavior:contain}
@@ -344,24 +322,18 @@ html:has(dialog[open]){overflow:hidden}
 #folio nav svg{width:18px;stroke:currentColor;fill:none;stroke-width:1.55}
 #dismiss{margin-left:auto}
 #position{font:400 .74rem Mark,monospace;color:var(--muted);padding-inline:.25rem}
-/* Fit each film to its native frame, including narrow phone screens. */
-#folio[data-format="square"]{--frame:var(--max-art)}
-#folio[data-format="portrait"]{--frame:max(16.5rem,calc(var(--max-art) * .6))}
-#folio[data-format="wide"]{--frame:min(44rem,calc(var(--max-art) * 16 / 9))}
-.art{display:grid;grid-template:100% / 100%;place-items:center;aspect-ratio:16/9}
-.art.mark{aspect-ratio:1.62}
-#folio[data-format="square"] .art{aspect-ratio:1}
-#folio[data-format="portrait"] .art{aspect-ratio:3/5}
-.art video,.art:not(.mark) img{min-width:0;min-height:0;object-fit:contain}
+.art{display:grid;grid-template:100% / 100%;place-items:center;aspect-ratio:1.62;background:#293337}
+.art img{display:block;object-fit:contain;width:57%;height:80%;margin:auto}
+.art[data-work=ncj]{background:#1e2c3b}
+.art[data-work=ncj] img{width:53%}
 @media(max-height:32rem) and (orientation:landscape){
  #folio nav{position:sticky;top:0;background:var(--paper);z-index:2}
 }
-@media(max-width:24rem){#caption{display:none}}
 #folio h2{display:block;margin:1rem 0 .28rem;font:610 1.1rem/1.35 Inter,Arial,sans-serif;letter-spacing:-.03em;text-transform:none;color:var(--ink)}
 #folio p{color:var(--muted);font-size:.94rem;max-width:35rem;text-wrap:pretty}
 @media(prefers-reduced-motion:reduce){
- #folio[open],.strip button,.action svg,.crease:after{transition:none!important;animation:none!important}
- .strip button:hover,a.action:hover svg,button.action:hover svg{transform:none}
+ #folio[open],.action svg,.crease:after{transition:none!important;animation:none!important}
+ a.action:hover svg,button.action:hover svg{transform:none}
 }
 /* The right tip folds behind the cut in the paper. Only that facet
    changes angle, so the pressed stock stays flush with the text. */
@@ -390,6 +362,25 @@ html.visiting #door{visibility:hidden}
 </head>
 <body>
 <main>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <!-- Recessed paper, with the upper edge in shadow and light on the opposite lip. -->
+      <filter id="press" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="1.65" result="soft"/>
+        <feOffset in="soft" dx="2.6" dy="4" result="offset"/>
+        <feFlood flood-color="white" result="white"/>
+        <feComposite in="white" in2="offset" operator="in" result="rim"/>
+        <feComposite in="SourceAlpha" in2="offset" operator="out" result="cut"/>
+        <feFlood flood-color="#524f48" flood-opacity=".77" result="shade"/>
+        <feComposite in="shade" in2="cut" operator="in" result="edge"/>
+        <feMerge>
+          <feMergeNode in="rim"/>
+          <feMergeNode in="SourceGraphic"/>
+          <feMergeNode in="edge"/>
+        </feMerge>
+      </filter>
+    </defs>
+  </svg>
   <header>
     <div>
       <h1>Akhtar Widodo</h1>
@@ -403,12 +394,12 @@ html.visiting #door{visibility:hidden}
     <h2 id="experience">Experience</h2>
     <ul class="experience">
       <li class="row">
-        <strong class="employer"><svg aria-hidden="true" class="petronas" viewBox="0 0 100 110"><path fill-rule="evenodd" d="M54 4H89L69 43l9 18a31.5 31.5 0 1 1-56 0L47 9Q49 4 54 4ZM54 12l10 21 11-21ZM50 24 30 64a22.5 22.5 0 1 0 40 0Z"/><circle cx="50" cy="74" r="16.4"/></svg>PETRONAS</strong>
+        <strong class="employer"><svg aria-hidden="true" class="petronas" viewBox="0 0 100 110"><g filter="url(#press)"><path fill-rule="evenodd" d="M54 4H89L69 43l9 18a31.5 31.5 0 1 1-56 0L47 9Q49 4 54 4ZM54 12l10 21 11-21ZM50 24 30 64a22.5 22.5 0 1 0 40 0Z"/><circle cx="50" cy="74" r="16.4"/></g></svg>PETRONAS</strong>
         <span class="role">AI, Data &amp; Architecture Intern</span>
         <span class="end"><time datetime="2026-09">2026</time> – Present</span>
       </li>
       <li class="row">
-        <strong class="employer"><svg aria-hidden="true" class="dc" viewBox="0 0 104 100"><path d="M43 3C25 13 19 20 20 22Q31 24 57 8L67 8 68 16Q42 32 15 34C5 34 16 18 43 3ZM14 31Q9 39 16 40Q40 41 77 22L85 23 85 32Q50 52 11 54Q3 54 5 45Q6 37 14 31ZM7 53Q5 60 15 60Q51 56 89 37L97 39 94 49Q56 69 16 73Q5 73 4 63L4 55ZM12 72Q20 84 93 54L99 58Q96 72 37 88Q22 92 13 80ZM27 88Q41 95 87 75Q75 92 47 96Q35 96 27 88Z"/></svg><span class="long">180 Degrees Consulting ITS</span><span class="short">180DC ITS</span></strong>
+        <strong class="employer"><svg aria-hidden="true" class="dc" viewBox="0 0 104 100"><g filter="url(#press)"><path d="M43 3C25 13 19 20 20 22Q31 24 57 8L67 8 68 16Q42 32 15 34C5 34 16 18 43 3ZM14 31Q9 39 16 40Q40 41 77 22L85 23 85 32Q50 52 11 54Q3 54 5 45Q6 37 14 31ZM7 53Q5 60 15 60Q51 56 89 37L97 39 94 49Q56 69 16 73Q5 73 4 63L4 55ZM12 72Q20 84 93 54L99 58Q96 72 37 88Q22 92 13 80ZM27 88Q41 95 87 75Q75 92 47 96Q35 96 27 88Z"/></g></svg><span class="long">180 Degrees Consulting ITS</span><span class="short">180DC ITS</span></strong>
         <span class="role">Brand Manager</span>
         <time class="end" datetime="2025">2025</time>
       </li>
@@ -436,20 +427,6 @@ html.visiting #door{visibility:hidden}
       <li><button type="button" class="row action" data-work="ncj" aria-haspopup="dialog" aria-label="Nawasena Cipta Jejaring, brand strategy and editorial design">
         <strong><span class="long">Nawasena Cipta Jejaring</span><span class="short">NCJ</span></strong><span>Brand strategy &amp; editorial design</span><span class="end"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 8h12M8 2v12"/></svg></span>
       </button></li>
-    </ul>
-  </section>
-
-  <section aria-labelledby="studies" class="studies">
-    <h2 id="studies">Design studies</h2>
-    <span id="caption" aria-hidden="true"></span>
-    <ul class="strip">
-      <li><button type="button" data-work="prompts" aria-label="Prompt predictions, Interface" aria-haspopup="dialog"><img src="media/prompts.webp" alt="" decoding="async"></button></li>
-      <li><button type="button" data-work="reset" aria-label="Reset, Interaction" aria-haspopup="dialog"><img src="media/reset.webp" alt="" decoding="async"></button></li>
-      <li><button type="button" data-work="level" aria-label="Level, Web design" aria-haspopup="dialog"><img src="media/level.webp" alt="" decoding="async"></button></li>
-      <li><button type="button" data-work="solved" aria-label="Solved, 3D motion" aria-haspopup="dialog"><img src="media/solved.webp" alt="" decoding="async"></button></li>
-      <li><button type="button" data-work="rain" aria-label="Rain, Motion" aria-haspopup="dialog"><img src="media/rain.webp" alt="" decoding="async"></button></li>
-      <li><button type="button" data-work="atlas" class="mark" aria-label="Moth Atlas, Identity" aria-haspopup="dialog"><img src="media/atlas.svg" alt="" decoding="async"></button></li>
-      <li><button type="button" data-work="coil" class="mark" aria-label="Coil, Identity" aria-haspopup="dialog"><img src="media/coil.svg" alt="" decoding="async"></button></li>
     </ul>
   </section>
 
@@ -481,122 +458,48 @@ html.visiting #door{visibility:hidden}
  const works={
   "uds": [
     "Unggul Digdaya Stone",
-    "Visual identity",
     "I designed the logo, stationery and identity guidelines for a stone company. Three faces of a stone meet around an open centre."
   ],
   "ncj": [
     "Nawasena Cipta Jejaring",
-    "Brand strategy and editorial design",
     "I restructured a consultancy’s 37-page company profile into 27 pages, bringing its services and positioning to the front."
-  ],
-  "prompts": [
-    "Prompt predictions",
-    "Interface",
-    "An input concept that uses the conversation on screen to suggest the next few words as you type."
-  ],
-  "reset": [
-    "Reset",
-    "Interaction",
-    "An independent concept for resetting a usage limit in Codex. Hold the button to confirm, or release it early to cancel."
-  ],
-  "level": [
-    "Level",
-    "Web design",
-    "A catalogue concept for a fictional drone company. The viewing angle stays fixed so you can compare models as you browse."
-  ],
-  "solved": [
-    "Solved",
-    "3D motion",
-    "Two robotic arms turn a puzzle into a triangle. An independent motion study inspired by the Vercel mark."
-  ],
-  "rain": [
-    "Rain",
-    "Motion",
-    "The same 20,736 drops fall twice. Changing when each drop lands reveals a butterfly in the ripples."
-  ],
-  "atlas": [
-    "Moth Atlas",
-    "Identity",
-    "A symbol study for SONAR, a fictional AI company. I used the hooked wingtips and transparent patches of an Atlas moth to shape the mark."
-  ],
-  "coil": [
-    "Coil",
-    "Identity",
-    "A symbol for a trading platform concept. Two cuts through concentric rings form the letter C."
   ]
 };
  const byId=id=>document.getElementById(id);
- const dialog=byId('folio'),art=dialog.querySelector('.art'),caption=byId('caption');
- const reduced=matchMedia('(prefers-reduced-motion:reduce)');
- let entries=[],index=0;
- function release(){
-   const video=art.querySelector('video');
-   if(video){video.pause();video.removeAttribute('src');video.load()}
-   art.replaceChildren();
- }
+ const dialog=byId('folio'),art=dialog.querySelector('.art');
+ const entries=Array.from(document.querySelectorAll('button[data-work]'));
+ let index=0;
  function show(i){
-   release();
    index=(i+entries.length)%entries.length;
-   const button=entries[index],id=button.dataset.work;
-   const [name,discipline,summary]=works[id];
+   const id=entries[index].dataset.work;
+   const [name,summary]=works[id];
    byId('piece').textContent=name;
    byId('description').textContent=summary;
    byId('position').textContent=(index+1)+' / '+entries.length;
    art.dataset.work=id;
-   const isMark=!button.querySelector('img')||button.classList.contains('mark');
-   art.classList.toggle('mark',isMark);
-   dialog.dataset.format=isMark?'logo':id==='rain'?'portrait':
-     (id==='reset'||id==='prompts')?'square':'wide';
-   if(isMark){
-     const img=new Image();
-     img.src='media/'+id+'.svg';
-     img.alt=name+' logo';
-     art.append(img);
-   }else{
-     const video=document.createElement('video');
-     video.controls=true;video.muted=true;video.playsInline=true;
-     video.loop=video.autoplay=!reduced.matches;
-     video.preload='metadata';
-     video.poster='media/'+id+'.webp';
-     video.setAttribute('aria-label',name+', '+discipline);
-     video.addEventListener('error',()=>{
-       if(!video.isConnected)return;
-       const img=new Image();img.src=video.poster;img.alt=name+' still';
-       art.replaceChildren(img);
-     });
-     video.src='media/'+id+'.mp4';
-     art.append(video)
-   }
+   const img=new Image();
+   img.src='media/'+id+'.svg';
+   img.alt=name+' logo';
+   art.replaceChildren(img);
    dialog.scrollTop=0;
  }
- document.querySelectorAll('button[data-work]').forEach(button=>{
-   const [name,discipline]=works[button.dataset.work];
-   if(button.closest('.strip')){
-     const label=()=>{caption.textContent=name+' · '+discipline};
-     const reset=()=>{caption.textContent=''};
-     button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')label()});
-     button.addEventListener('pointerleave',reset);
-     button.addEventListener('focus',()=>{if(button.matches(':focus-visible'))label()});
-     button.addEventListener('blur',reset);
-   }
+ entries.forEach((button,i)=>{
    button.addEventListener('click',()=>{
-     caption.textContent='';
-     entries=Array.from(button.closest('ul').querySelectorAll('[data-work]'));
-     show(entries.indexOf(button));
+     show(i);
      dialog.showModal();
    })
  });
  byId('prev').onclick=()=>show(index-1);
  byId('next').onclick=()=>show(index+1);
  byId('dismiss').onclick=()=>dialog.close();
- dialog.addEventListener('close',release);
+ dialog.addEventListener('close',()=>art.replaceChildren());
  dialog.addEventListener('click',e=>{
    if(e.target!==dialog)return;
    const r=dialog.getBoundingClientRect();
    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
  });
  dialog.addEventListener('keydown',e=>{
-   if(e.target.tagName==='VIDEO'||e.altKey||e.ctrlKey||e.metaKey)return;
+   if(e.altKey||e.ctrlKey||e.metaKey)return;
    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
      e.preventDefault();show(index+(e.key==='ArrowLeft'?-1:1))
    }

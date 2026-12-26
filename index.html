@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="revision" content="2a80a9453b8a">
+  <meta name="revision" content="eaac7738991f">
   <meta charset="utf-8">
   <script>
   (function(){
@@ -592,7 +592,7 @@ main>section:last-of-type{flex:none}
 .crease:before{background:radial-gradient(ellipse 21% 34% at 88% 19%,#77bca6 0,#385062 42%,#192034 78%,#131424);opacity:.74}
 .tip{background:linear-gradient(76deg,#fdfdfc 64%,#edece8 73%,#c6c6c0 81%,#807e79 90%,#43433e 98%);clip-path:polygon(63% 31%,97% 0,97% 44%,77% 57%);transform-origin:72% 39%;transform:perspective(75px) rotateY(31deg) skewY(7deg);will-change:transform;backface-visibility:hidden}
 #visit,#aperture{position:fixed;inset:0;width:100%;height:100%;border:0}
-#visit{visibility:hidden;background:#0d0914;z-index:5}
+#visit{background:#0d0914;z-index:5}
 #aperture{pointer-events:none;z-index:6}
 html.visiting,html.visiting body{overflow:hidden;overscroll-behavior:none}
 html.visiting main{z-index:7;pointer-events:none;opacity:0}
@@ -600,6 +600,61 @@ html.visiting #door{visibility:hidden}
 html.visiting{background:#0d0914}
 html.returning #door{visibility:visible}
 html.returning.over-room{background:transparent}
+/* Use the available phone viewport, with the same section spacing
+   whether the bio is visible or not. Keep the link targets intact. */
+@media(max-width:42.5rem) and (min-height:611px){
+ body{
+   --top:max(clamp(15px,3svh,27px),env(safe-area-inset-top));
+   --bottom:max(11px,env(safe-area-inset-bottom));
+   padding-block:var(--top) var(--bottom)
+ }
+ main{min-height:calc(100svh - var(--top) - var(--bottom) - 1px)}
+ .registration{inset-block:-.78rem -.58rem}
+ .intro{font-size:.88rem;line-height:1.32;padding-top:.55rem;text-wrap:pretty}
+ header{flex-grow:1.27}
+ h2{margin-bottom:.19rem;line-height:1.29}
+ .experience .row{padding-block:0;min-height:clamp(2.58rem,5.85svh,3.1rem)}
+ .experience .role{line-height:1.23}
+ .experience .employer{line-height:1.25}
+ .experience .end{line-height:1.2rem}
+ .education{--row:clamp(1.56rem,3.55svh,2.05rem)}
+ section[aria-labelledby=independent]{--row:clamp(1.74rem,3.86svh,2.42rem)}
+ .games h3,.action{min-height:var(--row)}
+ .client-marks{padding-block:.06em}
+ .contact{margin-block:-.37rem -.4rem}
+}
+@media(max-width:42.5rem) and (max-height:679px){
+ .registration{display:none}
+ h2{margin-bottom:.02rem;line-height:1.22}
+ .experience .row{min-height:2.31rem}
+ .experience .role,.experience .employer{line-height:1.16}
+ .intro{font-size:.82rem;line-height:1.23;padding-top:.35rem}
+ .education{--row:1.48rem}
+ section[aria-labelledby=independent]{--row:1.62rem}
+ .games h3{min-height:1.45rem}
+ .contact{margin-block:-.48rem}
+}
+#door:before{content:"";position:absolute;inset:-9px}
+#door:active .impression{opacity:.76}
+#door[aria-busy=true]{cursor:progress}
+#visit{visibility:visible;pointer-events:none;opacity:0}
+#visit[data-active]{opacity:1;pointer-events:auto}
+#aperture{overflow:hidden;contain:strict}
+#aperture>*{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform}
+@media(max-width:34rem) and (min-height:611px){
+ .experience .row+.row{margin-top:.34rem}
+ .experience .end{line-height:1.25}
+}
+@media(max-width:34rem) and (min-height:611px) and (max-height:679px){
+ h2{margin-bottom:.16rem}
+}
+@media(max-width:34rem) and (max-height:610px){
+ .experience .row+.row{margin-top:.14rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ #door[aria-busy=true] .impression{transform:translate(-2px,2px) scale(1.21);transition:transform .32s cubic-bezier(.15,.68,.17,1)}
+}
+
 </style>
 </head>
 <body>
@@ -1031,245 +1086,129 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
  const door=document.querySelector('#door'),paper=document.querySelector('main');
  const meta=document.querySelector('meta[name="theme-color"]'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
  const icon=door.querySelector('img');
- let frame,mask,plate,outline,die,timer,entered=false,hiding=false;
+ let frame,mask,timer,entered=false,hiding=false;
+ const die='M1570.6 0C1583.19 0 1594.75 6.95831 1600.64 18.085L1900.25 583.699L2610.7 25.4258C2623.83 15.1143 2643.06 24.4633 2643.06 41.1523V834.755C2643.06 847.754 2635.65 859.615 2623.97 865.313L2167.38 1088.02L2603.62 1911.58C2615.62 1934.23 2599.2 1961.5 2573.58 1961.5H1774.38C1761.87 1961.5 1750.36 1954.63 1744.44 1943.61L1688.12 1838.91L1470.44 1427.95L383.617 1958.06C378.975 1960.32 373.877 1961.5 368.712 1961.5H34.0472C8.42232 1961.5 -7.9933 1934.23 4.00129 1911.58L865.311 285.54L740.501 49.915C728.507 27.2708 744.922 0 770.547 0H1570.6ZM459.055 1633.04C440.969 1665.48 480.556 1699.28 509.758 1676.33L1281 1070.3L1033.41 602.897L459.055 1633.04Z';
+ const paperColor='#fdfdfc';
+ const canMove=()=>!reduce.matches&&!!window.Path2D&&!!paper.animate;
+ const root=document.documentElement;
  const clear=()=>{
-   clearTimeout(timer);mask?.cancel();mask=null;plate=null;
+   clearTimeout(timer);mask?.cancel();mask=null;
    frame?.remove();frame=null;entered=false;hiding=false;
    paper.inert=false;
-   document.documentElement.classList.remove('visiting','returning');
-   door.removeAttribute('aria-busy');meta.content='#fdfdfc';
+   root.classList.remove('visiting','returning');
+   door.removeAttribute('aria-busy');meta.content=paperColor;
    door.focus({preventScroll:true})
  };
- // Use one fixed point inside the bridge as the centre of expansion.
- // Integrate 51 positions of the actual mark over a short exposure once.
- // During the shot we scale that small alpha image. Neither the room
- // framebuffer nor a second copy of its contents ever gets blurred.
- function exposure(){
-   if(reduce.matches||!window.Path2D)return null;
-   const plate=document.createElement('canvas');plate.width=858;plate.height=672;
-   const g=plate.getContext('2d');if(!g)return null;
-   die='M1570.6 0C1583.19 0 1594.75 6.95831 1600.64 18.085L1900.25 583.699L2610.7 25.4258C2623.83 15.1143 2643.06 24.4633 2643.06 41.1523V834.755C2643.06 847.754 2635.65 859.615 2623.97 865.313L2167.38 1088.02L2603.62 1911.58C2615.62 1934.23 2599.2 1961.5 2573.58 1961.5H1774.38C1761.87 1961.5 1750.36 1954.63 1744.44 1943.61L1688.12 1838.91L1470.44 1427.95L383.617 1958.06C378.975 1960.32 373.877 1961.5 368.712 1961.5H34.0472C8.42232 1961.5 -7.9933 1934.23 4.00129 1911.58L865.311 285.54L740.501 49.915C728.507 27.2708 744.922 0 770.547 0H1570.6ZM459.055 1633.04C440.969 1665.48 480.556 1699.28 509.758 1676.33L1281 1070.3L1033.41 602.897L459.055 1633.04Z';
-   const mark=new Path2D(die);
-   g.globalCompositeOperation='lighter';g.fillStyle='rgba(0,0,0,0.019608)';
-   for(let i=-25;i<=25;i++){
-     const scale=.27*Math.exp(.0046*i);
-     g.setTransform(scale,0,0,scale,494-1590*scale,316-900*scale);
-     g.fill(mark,'evenodd')
+ // Rasterize the die once, at a fixed size independent of phone DPR.
+ // During the move only compositor transforms and opacity change.
+ function stencil(inverse){
+   const stamp=document.createElement('canvas');
+   stamp.width=768;stamp.height=600;
+   const g=stamp.getContext('2d');
+   if(!g)throw Error('No 2D context');
+   g.fillStyle=paperColor;
+   if(inverse){
+     g.fillRect(0,0,768,600);g.globalCompositeOperation='destination-out'
    }
-   outline=mark;
-   return plate
+   g.setTransform(.25,0,0,.25,52,54);
+   g.fill(new Path2D(die),'evenodd');
+   return stamp
  }
- function openCut(el){
-   if(reduce.matches||!el.animate||!plate)return Promise.resolve();
-   const layer=document.createElement('canvas'),g=layer.getContext('2d');
-   if(!g)return Promise.resolve();
+ const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+ const frames=fn=>Array.from({length:49},(_,i)=>fn(i/48));
+ const matrix=(x,y,s)=>'translate3d('+x+'px,'+y+'px,0) scale('+s+')';
+ function flight(duration,build){
+   if(!canMove())return Promise.resolve();
+   const layer=document.createElement('div'),tracks=[];
    layer.id='aperture';layer.setAttribute('aria-hidden','true');
-   const W=innerWidth,H=innerHeight;
-   const {left,top,width,height}=icon.getBoundingClientRect();
-   const px=left+.594*width,py=top+.456*height;
-   const start=width*.92/2644,end=Math.hypot(W,H)/495;
-   const duration=860,origin=paper.getBoundingClientRect();
-   const ink=paper.animate([
-     {opacity:1,transform:'scale(1)',offset:0},
-     {opacity:0,transform:'scale(1.09)',offset:.25},
-     {opacity:0,transform:'scale(1.09)',offset:1}
-   ],{duration,fill:'both',easing:'linear'});
-   ink.pause();
-   paper.style.transformOrigin=(px-origin.left)+'px '+(py-origin.top)+'px';
-   const d=Math.min(devicePixelRatio||1,Math.sqrt(1430000/(W*H)));
-   layer.width=Math.ceil(W*d);layer.height=Math.ceil(H*d);
-   const dx=layer.width/W,dy=layer.height/H;
-   const smooth=z=>{z=Math.min(1,Math.max(0,z));return z*z*(3-2*z)};
-   // Project both contours of the cut paper onto a rolling cylinder.
-   // A point at the tangent remains flat. The leading edge turns
-   // into the opening until it is edge-on and occluded.
-   const loops=die.split(/(?=M)/).map(data=>{
-     const path=document.createElementNS('http://www.w3.org/2000/svg','path');
-     path.setAttribute('d',data);
-     const length=path.getTotalLength(),pts=[];
-     for(let i=0;i<length;i+=14){
-       const {x,y}=path.getPointAtLength(i);
-       pts.push(x,y)
-     }
-     return pts
-   });
-   function curl(t,x,y,lens){
-     const p=smooth((t-.105)/.62);
-     const a=.32+.29*smooth(t/.42),u=-Math.cos(a),v=Math.sin(a);
-     const radius=228+305*Math.sin(Math.PI*p);
-     const edge=455+3000*p,tangent=edge+radius;
-     const sheet=new Path2D();
-     for(const pts of loops){
-       for(let i=0;i<pts.length;i+=2){
-         const X=pts[i],Y=pts[i+1],depth=(X-2643)*u+(Y-25)*v;
-         const arc=Math.max(0,tangent-depth);
-         const offset=arc-radius*Math.sin(Math.min(Math.PI/2,arc/radius));
-         const px=X+offset*u,py=Y+offset*v;
-         if(i===0)sheet.moveTo(px,py);else sheet.lineTo(px,py)
-       }
-       sheet.closePath()
-     }
-     g.save();
-     g.translate(x,y);g.scale(lens,lens);g.translate(-1590,-900);
-     const along=(from,to)=>g.createLinearGradient(2643+u*from,25+v*from,2643+u*to,25+v*to);
-     g.clip(outline,'evenodd');
-     const shadow=along(edge-radius*.87,edge);
-     shadow.addColorStop(0,'rgba(12,10,15,0)');
-     shadow.addColorStop(1,'rgba(12,10,15,.76)');
-     g.fillStyle=shadow;g.fillRect(0,0,2644,1962);
-     g.clip(sheet,'evenodd');
-     g.fillStyle='#fdfdfc';g.fillRect(0,0,2644,1962);
-     if(icon.naturalWidth)g.drawImage(icon,-113,-112,2890,2201);
-     const light=along(edge,tangent);
-     for(const [at,tone] of [[0,'#393935'],[.019,'#74736d'],[.07,'#9a9993'],
-        [.195,'#c3c1b9'],[.37,'#e5e3dc'],[.64,'#fffefa'],[.82,'rgba(255,255,254,.68)'],[1,'rgba(255,255,254,0)']])
-       light.addColorStop(at,tone);
-     g.fillStyle=light;g.fillRect(0,0,2644,1962);
-     g.restore()
-   }
-   function paint(t){
-     // Bring the impression close before pulling the whole tab away.
-     const fly=Math.max(0,(t-.42)/.58);
-     const zoom=.63*t+.37*fly*fly;
-     const lens=start*Math.pow(end/start,zoom);
-     const lead=.54*smooth(t/.68)+.46*smooth(fly);
-     const x=px+(W/2-px)*lead,y=py+(H/2-py)*lead;
-     const blur=smooth((t-.69)/.16);
-     g.setTransform(dx,0,0,dy,0,0);g.globalAlpha=1;
-     g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);
-     if(blur<1){
-       g.setTransform(dx*lens,0,0,dy*lens,dx*(x-1590*lens),dy*(y-900*lens));
-       if(t<.725){
-         g.save();
-         // Cut only through the opening, with a narrow overlap at the roll.
-         const a=.32+.29*smooth(t/.42);
-         g.translate(2643,25);g.rotate(-a);
-         g.beginPath();g.rect(-485-3000*smooth((t-.105)/.62),-4500,6600,9000);g.clip();
-         g.setTransform(dx*lens,0,0,dy*lens,dx*(x-1590*lens),dy*(y-900*lens));
-       }
-       g.globalAlpha=1-blur;g.fill(outline,'evenodd');
-       if(t<.725)g.restore();
-       g.setTransform(dx,0,0,dy,0,0)
-     }
-     if(blur>0){
-       const k=lens/.27;
-       g.globalCompositeOperation='lighter';g.globalAlpha=blur;
-       g.drawImage(plate,x-494*k,y-316*k,plate.width*k,plate.height*k)
-     }
-     g.globalAlpha=1;g.globalCompositeOperation='source-out';
-     g.fillStyle='#fdfdfc';g.fillRect(0,0,W,H);
-     g.globalCompositeOperation='source-over';
-     if(t<.725)curl(t,x,y,lens)
-   }
    document.body.append(layer);
-   paint(0);
    return new Promise(resolve=>{
-     let id,done=false,elapsed=0,previous;
-     const finish=()=>{
-       if(done)return;
-       done=true;cancelAnimationFrame(id);layer.remove();ink.cancel();paper.style.transformOrigin='';
-       mask=null;resolve()
-     };
-     const draw=now=>{
-       const dt=previous==null?0:Math.min(40,Math.max(0,now-previous));
-       previous=now;
-       if(el.dataset.open)elapsed+=dt;
-       else elapsed=Math.min(duration*.205,elapsed+dt);
-       const t=Math.min(1,elapsed/duration);
-       if(el.dataset.open&&(t===1||W!==innerWidth||H!==innerHeight||reduce.matches)){finish();return}
-       ink.currentTime=elapsed;
-       paint(t);
-       if(!el.dataset.open&&t>=.205){id=null;return}
-       id=requestAnimationFrame(draw)
-     };
-     mask={cancel:finish,resume(){if(id===null&&!done)id=requestAnimationFrame(draw)}};
-     id=requestAnimationFrame(draw)
-   })
- }
- // Push through the white mark where the visitor actually clicked.
- // Its solid bridge is the vanishing point. No index coordinates enter
- // the shot until the white paper has already covered the viewport.
- function returnToPaper(scene){
-   if(reduce.matches||!plate||!scene.animate)return Promise.resolve();
-   const room=scene.contentDocument||scene.ownerDocument;
-   const logo=room.querySelector('#home svg');
-   const layer=document.createElement('canvas'),g=layer.getContext('2d');
-   if(!g||!logo)return Promise.resolve();
-   const W=innerWidth,H=innerHeight,box=logo.getBoundingClientRect();
-   const base=Math.min(box.width/2644,box.height/1962);
-   if(!base)return Promise.resolve();
-   const px=box.left+box.width/2+(1590-1322)*base;
-   const py=box.top+box.height/2+(900-981)*base;
-   const far=Math.hypot(W-px,H-py)/242;
-   const d=Math.min(devicePixelRatio||1,Math.sqrt(1250000/(W*H)));
-   layer.width=Math.ceil(W*d);layer.height=Math.ceil(H*d);
-   layer.id='aperture';layer.setAttribute('aria-hidden','true');
-   const dx=layer.width/W,dy=layer.height/H;
-   const ramp=(a,b,t)=>{
-     const p=Math.max(0,Math.min(1,(t-a)/(b-a)));
-     return p*p*(3-2*p)
-   };
-   const duration=710,options={duration,fill:'both'};
-   const ink=paper.animate([
-     {opacity:0,transform:'none',filter:'blur(3px)'},
-     {offset:.62,opacity:0,transform:'none',filter:'blur(3px)',easing:'cubic-bezier(.18,.64,.17,1)'},
-     {opacity:1,transform:'none',filter:'none'}
-   ],options);
-
-   const oldTransform=scene.style.transform,oldOrigin=scene.style.transformOrigin;
-   scene.style.transformOrigin=px+'px '+py+'px';
-   document.body.append(layer);
-   let settled=false;
-   function paint(t){
-     // Project along one ray through the white bridge. The room and
-     // the mark have exactly the same fixed origin and no lateral pan.
-     const z=Math.min(1,t/.66);
-     const travel=z*(.54+z*(.82-.36*z));
-     const lens=base*Math.pow(far/base,travel);
-     const x=px,y=py;
-     const s=1+4*(1-Math.exp(-(lens/base-1)/4));
-     scene.style.transform='scale('+s+')';
-     g.setTransform(dx,0,0,dy,0,0);
-     g.globalCompositeOperation='source-over';g.globalAlpha=1;
-     g.clearRect(0,0,W,H);
-     if(z===1){
-       g.fillStyle='#fdfdfc';g.fillRect(0,0,W,H);
-       if(!settled){
-         settled=true;door.removeAttribute('aria-busy');meta.content='#fdfdfc'
-       }
-       return
-     }
-     const blur=.78*ramp(.16,.49,t),k=lens/.27;
-     if(blur>0){
-       g.globalAlpha=blur;
-       g.drawImage(plate,x-494*k,y-316*k,plate.width*k,plate.height*k)
-     }
-     if(blur<1){
-       g.globalCompositeOperation='lighter';g.globalAlpha=1-blur;
-       g.setTransform(dx*lens,0,0,dy*lens,dx*(x-1590*lens),dy*(y-900*lens));
-       g.fill(outline,'evenodd')
-     }
-     g.setTransform(dx,0,0,dy,0,0);
-     g.globalAlpha=1;g.globalCompositeOperation='source-in';
-     g.fillStyle='#fdfdfc';g.fillRect(0,0,W,H)
-   }
-   return new Promise(resolve=>{
-     let id,done=false;
+     let done=false,watch;
      function finish(){
        if(done)return;
-       done=true;cancelAnimationFrame(id);layer.remove();
-       ink.onfinish=null;ink.cancel();
-       scene.style.transform=oldTransform;scene.style.transformOrigin=oldOrigin;
-       mask=null;resolve()
+       done=true;clearTimeout(watch);
+       removeEventListener('resize',finish);reduce.removeEventListener?.('change',finish);
+       layer.remove();tracks.forEach(track=>track.cancel());mask=null;resolve()
      }
-     function draw(){
-       const t=Math.min(1,(ink.currentTime||0)/duration);
-       if(t>=1||ink.playState==='idle'||reduce.matches||W!==innerWidth||H!==innerHeight){finish();return}
-       if(!settled)paint(t);else return;
-       id=requestAnimationFrame(draw)
+     function play(node,keys){
+       tracks.push(node.animate(keys,{duration,fill:'both'}))
      }
-     mask={cancel:finish};ink.onfinish=finish;
-     draw()
+     mask={cancel:finish};
+     try{
+       build(layer,play);
+       Promise.all(tracks.map(a=>a.finished)).then(finish,finish);
+       watch=setTimeout(finish,duration+350);
+       addEventListener('resize',finish);reduce.addEventListener?.('change',finish)
+     }catch(error){finish()}
+   })
+ }
+ function openCut(){
+   const W=innerWidth,H=innerHeight,b=icon.getBoundingClientRect();
+   const px=b.left+.594*b.width,py=b.top+.456*b.height;
+   const start=b.width*.92/661,end=Math.hypot(W,H)/125;
+   const origin=paper.getBoundingClientRect();
+   return flight(790,(layer,play)=>{
+     const stamp=stencil(true);
+     layer.append(stamp);
+     const path=frames(t=>{
+       const fly=Math.max(0,(t-.42)/.58);
+       const z=.63*t+.37*fly*fly;
+       const scale=start*Math.pow(end/start,z);
+       const lead=.54*smooth(t/.68)+.46*smooth(fly);
+       const x=px+(W/2-px)*lead-449.5*scale,y=py+(H/2-py)*lead-279*scale;
+       return {x,y,scale}
+     });
+     const track=path.map(({x,y,scale})=>({transform:matrix(x,y,scale)}));
+     play(stamp,track);
+     // Four viewport-sized paper margins follow the same track. Their
+     // individual textures never grow to the size of the zoomed die.
+     for(const side of ['left','right','top','bottom']){
+       const edge=document.createElement('div');
+       edge.style.cssText='width:100%;height:100%;background:'+paperColor;
+       layer.append(edge);
+       play(edge,path.map(({x,y,scale})=>{
+         const X=side==='left'?x-W+1:side==='right'?x+768*scale-1:0;
+         const Y=side==='top'?y-H+1:side==='bottom'?y+600*scale-1:0;
+         return {transform:matrix(X,Y,1)}
+       }))
+     }
+     // The paper rolls down-left inside the real logo, clipped once.
+     const fold=document.createElement('div');
+     fold.style.cssText='width:768px;height:600px;overflow:hidden;clip-path:url(#fold-mask);-webkit-clip-path:url(#fold-mask)';
+     fold.innerHTML='<svg width="0" height="0" style="position:absolute"><defs><clipPath id="fold-mask"><path transform="translate(52 54) scale(.25)" clip-rule="evenodd" d="'+die+'"/></clipPath></defs></svg>';
+     const lip=document.createElement('div');
+     lip.style.cssText='position:absolute;left:712.75px;top:60px;width:1060px;height:1310px;transform-origin:0 0;will-change:transform;background:linear-gradient(to right,#f4f3ef 0%,#f4f3ef 81%,#fffefa 84%,#e3e1da 87.7%,#a6a39d 89.7%,#484844 90.6%,rgba(12,10,15,.6) 90.8%,transparent 99%)';
+     fold.append(lip);layer.append(fold);
+     play(fold,path.map(({x,y,scale},i)=>({transform:matrix(x,y,Math.min(scale,1.44)),opacity:1-smooth((i/48-.65)/.05)})));
+     play(lip,frames(t=>{
+       const distance=108+888*smooth((t-.07)/.63);
+       return {transform:'rotate('+(-19-15*smooth(t/.43))+'deg) translate3d('+(-960-distance)+'px,-470px,0)'}
+     }));
+     play(paper,[{opacity:1,transformOrigin:(px-origin.left)+'px '+(py-origin.top)+'px',transform:'scale(1)'},
+       {offset:.255,opacity:0,transform:'scale(1.065)'},{opacity:0,transform:'scale(1.065)'}])
+   })
+ }
+ function returnToPaper(scene){
+   const room=scene.contentDocument||scene.ownerDocument;
+   const box=room.querySelector('#home svg')?.getBoundingClientRect();
+   if(!box?.width)return Promise.resolve();
+   const base=Math.min(box.width/2644,box.height/1962);
+   const px=box.left+box.width/2+268*base,py=box.top+box.height/2-81*base;
+   const far=Math.hypot(innerWidth-px,innerHeight-py)/238;
+   return flight(675,(layer,play)=>{
+     const mark=stencil(false);layer.append(mark);
+     const zoom=t=>{
+       const z=Math.min(1,t/.655);
+       return Math.pow(far/base,z*(.54+z*(.82-.36*z)))
+     };
+     play(mark,frames(t=>{
+       const scale=4*base*zoom(t);
+       return {transform:matrix(px-449.5*scale,py-279*scale,scale)}
+     }));
+     play(scene,frames(t=>({transformOrigin:px+'px '+py+'px',
+       transform:'scale('+(1+3*(1-Math.exp(-(zoom(t)-1)/3)))+')'})));
+     play(paper,[{opacity:0},{offset:.61,opacity:0,easing:'cubic-bezier(.18,.64,.17,1)'},{opacity:1}]);
+     door.removeAttribute('aria-busy');meta.content=paperColor
    })
  }
  function exit(){
@@ -1277,30 +1216,54 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    const el=frame;hiding=true;
    if(!entered){clear();return}
    el.inert=true;
-   document.documentElement.classList.add('returning');
+   root.classList.add('returning');
    el.contentWindow.postMessage('paper:close',location.origin);
    returnToPaper(el).then(()=>{if(frame===el)clear()})
  }
- function visit(push){
-   if(frame)return;
+ // Prime the first still only. The Room runs no animation loop while
+ // waiting for a visit. Slow or metered connections load on intent.
+ function prepare(){
+   if(frame)return frame;
    const el=frame=document.createElement('iframe');
    el.id='visit';el.title='Akhtar Widodo · Room';el.inert=true;
-   el.src=door.href+'?from=paper&v=c8f6c75420f9';
-   door.setAttribute('aria-busy','true');
+   el.src=door.href+'?from=paper&v=eaac7738991f';
+   el.onerror=()=>fallback(el);
    document.body.append(el);
-   try{plate=exposure()}catch{plate=null}
-   const fallback=()=>{if(frame===el&&!entered){clear();location.assign(door.href)}};
-   el.onerror=fallback;timer=setTimeout(fallback,14000);
-   el.dataset.push=push?'1':'0';
-   if(plate&&!reduce.matches){
-     document.documentElement.classList.add('visiting');
-     paper.inert=true;
-     // Start on the click, even on a cold connection. Do not uncover
-     // the full scene until its first frame is ready.
-     el.opening=openCut(el)
-   }
+   return el
  }
- addEventListener('message',async e=>{
+ function fallback(el){
+   if(frame!==el||entered)return;
+   if(el.requested){clear();location.assign(door.href)}
+   else{el.remove();frame=null}
+ }
+ function reveal(el){
+   if(el.hasAttribute("data-active")||!el.requested||!el.ready)return;
+   el.dataset.active='';clearTimeout(timer);
+   el.opening.then(()=>{
+     if(frame!==el||hiding||entered)return;
+     if(el.push)history.pushState({fromPaper:true},'','#room');
+     entered=true;el.inert=false;meta.content='#0d0914';
+     el.contentWindow.focus();el.contentWindow.postMessage('paper:open',location.origin)
+   })
+ }
+ function visit(push){
+   if(frame?.requested)return;
+   const el=prepare();
+   el.requested=true;el.push=push;
+   door.setAttribute('aria-busy','true');
+   timer=setTimeout(()=>fallback(el),6500);
+   function start(){
+     root.classList.add('visiting');paper.inert=true;
+     return openCut()
+   }
+   el.opening=el.ready?start():new Promise(resolve=>{
+     // Keep the index usable on a slow first connection. Give the tip
+     // immediate feedback and run the entire peel on a single clock.
+     el.begin=()=>resolve(start())
+   });
+   reveal(el)
+ }
+ addEventListener('message',e=>{
    if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow)return;
    if(entered&&typeof e.data==='string'&&e.data.startsWith('room:view:')){
      const view=e.data.slice(10);
@@ -1308,23 +1271,12 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
      return
    }
    if(e.data==='room:exit'&&entered){
-     if(history.state?.fromPaper)history.back();else exit();
+     const back=history.state?.fromPaper;
+     exit();if(back)history.back();
      return
    }
-   if(e.data!=='room:ready'||entered||hiding||frame.dataset.open)return;
-   const el=frame;
-   clearTimeout(timer);el.dataset.open='1';
-   document.documentElement.classList.add('visiting');
-   paper.inert=true;
-   el.style.visibility='visible';
-   if(el.opening&&!reduce.matches)el.animate([{opacity:0},{opacity:1}],{duration:110});
-   mask?.resume?.();
-   await el.opening;
-   if(frame!==el||hiding)return;
-   mask?.cancel();mask=null;
-   if(el.dataset.push==='1')history.pushState({fromPaper:true},'','#room');
-   entered=true;el.inert=false;meta.content='#0d0914';
-   el.contentWindow.focus();el.contentWindow.postMessage('paper:open',location.origin)
+   if(e.data!=='room:ready'||entered||hiding||frame.ready)return;
+   frame.ready=true;frame.begin?.();reveal(frame)
  });
  // A direct /room visit has no parent index. Its temporary overlay
  // supplies the actual responsive logo position, fonts and paper.
@@ -1335,7 +1287,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    root.classList.add('visiting','returning','over-room');
    paper.inert=true;door.setAttribute('aria-busy','true');
    Promise.all([document.fonts.ready,icon.decode().catch(()=>{})]).then(async()=>{
-     plate=exposure();
+
      shell.style.opacity='1';
      stage.ownerDocument.body.classList.add('under-paper');
      await returnToPaper(stage);
@@ -1344,6 +1296,12 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    }).finally(()=>parent.postMessage('paper:returned',location.origin));
    return
  }
+ const warm=()=>{if(!document.hidden&&!frame)prepare()};
+ door.addEventListener('pointerdown',warm,{passive:true});
+ door.addEventListener('pointerenter',warm,{passive:true});
+ door.addEventListener('focus',()=>{if(door.matches(':focus-visible'))warm()});
+ if(window===top&&!navigator.connection?.saveData&&!/2g/.test(navigator.connection?.effectiveType||''))
+   setTimeout(warm,550);
  door.addEventListener('click',e=>{
    if(e.metaKey||e.altKey||e.shiftKey||e.ctrlKey||e.button!==0||location.protocol==='file:')return;
    e.preventDefault();visit(true)
@@ -1351,9 +1309,9 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
  addEventListener('keydown',e=>{if(e.key==='Escape'&&frame&&!entered)exit()});
  addEventListener('popstate',()=>{if(location.hash==='#room')visit(false);
    else if(['#contact','#about','#work','#product'].includes(location.hash)){
-     if(!frame)location.replace(door.href+location.hash)
+     if(!frame?.requested)location.replace(door.href+location.hash)
    }else exit()});
- addEventListener('pageshow',e=>{if(e.persisted&&frame&&location.hash!=='#room')clear()})
+ addEventListener('pageshow',e=>{if(e.persisted&&frame?.requested&&location.hash!=='#room')clear()})
 })();
 </script>
 </body>

@@ -9,7 +9,7 @@
 <link rel="icon" href="/aw-favicon.svg?v=ebd352b7f305" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/aw-apple-touch-icon.png?v=ebd352b7f305" sizes="180x180">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta name="revision" content="444d1eb253a5">
+<meta name="revision" content="5a96df65a09b">
 <meta name="theme-color" content="#0d0914">
 <link rel="preload" as="image" href="p-portrait.webp?v=ebd352b7f305" media="(max-aspect-ratio:74/100)" fetchpriority="high">
 <link rel="preload" as="image" href="p-interior.webp?v=ebd352b7f305" fetchpriority="high">
@@ -92,6 +92,11 @@ nav{position:fixed;z-index:6;left:0;right:0;top:0;height:0}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important}}
 body{margin:0}
 #stage header{transition:opacity .34s ease}
+/* Feather the edges during the first few percent of the pullback. */
+body.leaving-room #stage:after{content:"";position:absolute;inset:0;z-index:30;pointer-events:none;
+ box-shadow:inset 0 0 4vmax 1.7vmax var(--ink);animation:pull-shade .13s ease-out both}
+@keyframes pull-shade{from{opacity:0}to{opacity:1}}
+#return-paper{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;z-index:50;pointer-events:none;background:transparent}
 body.under-paper #stage header{opacity:0;transition-duration:.17s}
 #world,#world:after{position:absolute;inset:0;pointer-events:none}
 #world{overflow:hidden;opacity:0;visibility:hidden}
@@ -959,7 +964,7 @@ const STOP=[
  {c:1,t:'Petrolida',icon:'petrolida',r:'2025',d:'Vice Manager, Merchandise & Finance'},
  {c:2,t:'UTP',icon:'utp',r:'Malaysia',d:'Universiti Teknologi PETRONAS',extra:'Information Systems, Honours'},
  {c:2,t:'ITS',icon:'its',r:'Indonesia',d:'Institut Teknologi Sepuluh Nopember',extra:'Information Systems, IUP'},
- {c:2,t:'SIT',icon:'sit',r:'Japan',d:'Shibaura Institute of Technology',extra:'Information Systems, Excursion'}];
+ {c:2,t:'SIT',icon:'sit',r:'Japan',d:'Shibaura Institute of Technology',extra:'10-Day Study Excursion'}];
 function indexEntry(s,n){
   let body;
   if(s.intro){
@@ -1745,8 +1750,33 @@ function go(m,push_=true,decoded=false){
 for(const b of $$('[data-go]'))b.addEventListener('click',()=>go(b.dataset.go));
 const fromPaper=parent!==window&&new URLSearchParams(location.search).get('from')==='paper';
 function toPaper(){
-  if(fromPaper)parent.postMessage('room:exit',location.origin);
-  else location.assign('./')
+  if(fromPaper){parent.postMessage('room:exit',location.origin);return}
+  if(calm.matches||location.protocol==='file:'){location.assign('./');return}
+  if($('#return-paper'))return;
+  const overlay=document.createElement('iframe');
+  overlay.id='return-paper';overlay.src='./';overlay.inert=true;
+  overlay.setAttribute('aria-hidden','true');
+  const stage=$('#stage');
+  stage.inert=true;
+  const fallback=setTimeout(land,3500);
+  function cleanup(){
+    clearTimeout(fallback);
+    removeEventListener('message',returned);
+    removeEventListener('pageshow',restore);
+    overlay.remove();stage.inert=false;stage.style.transform='';
+    document.body.classList.remove('under-paper','leaving-room')
+  }
+  function restore(e){if(e.persisted)cleanup()}
+  function land(){
+    clearTimeout(fallback);removeEventListener('message',returned);
+    location.assign('./')
+  }
+  function returned(e){
+    if(e.source===overlay.contentWindow&&e.origin===location.origin&&e.data==='paper:returned')land()
+  }
+  addEventListener('message',returned);addEventListener('pageshow',restore);
+  overlay.onerror=land;
+  document.body.append(overlay)
 }
 $('#home').onclick=()=>mode||trip.u?go(''):toPaper();$('#close').onclick=()=>{if(open_){pick(null);return}const m=mode;go('');$('#n-'+m)?.focus({preventScroll:true})};
 $('#cbtn').onclick=()=>go('contact');
@@ -2602,7 +2632,7 @@ initDust(master);
 const entryGate=fromPaper?new Promise(resolve=>{
   document.body.classList.add('under-paper');
   addEventListener('message',e=>{
-    if(e.source===parent&&e.origin===location.origin&&e.data==='paper:close')document.body.classList.add('under-paper')
+    if(e.source===parent&&e.origin===location.origin&&e.data==='paper:close')document.body.classList.add('under-paper','leaving-room')
   });
   function reveal(e){
     if(e.source!==parent||e.origin!==location.origin||e.data!=='paper:open')return;

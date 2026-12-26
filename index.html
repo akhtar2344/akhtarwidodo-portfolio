@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="revision" content="170bb36bb84e">
+  <meta name="revision" content="16b05eb9df87">
   <meta charset="utf-8">
   <script>
   (function(){
@@ -329,7 +329,7 @@ section[aria-labelledby="clients"]{container-type:inline-size}
  .role{grid-area:2/1/3/3;margin-left:1.77rem;font-size:.9rem}
  .end{font-size:.8rem}
  .action{min-height:2.75rem;gap:.42rem}
- .action strong{width:3.34rem}
+ .action strong{width:4.22rem}
  .action>span:not(.end){font-size:.884rem}
  .action .end{display:flex}
  .short{display:inline}.long{display:none}
@@ -337,7 +337,7 @@ section[aria-labelledby="clients"]{container-type:inline-size}
 @media(max-width:23.5rem){
  body{padding-inline:1.15rem}
  .registration{inset-inline:-.95rem}
- .action strong{width:3rem}
+ .action strong{width:4.05rem}
  .action>span:not(.end){font-size:.84rem}
  .row{padding-block:.2rem}
 }
@@ -347,92 +347,9 @@ section[aria-labelledby="clients"]{container-type:inline-size}
 }
 @media(pointer:coarse){.action{min-height:44px}}
 
-/* The dotted rule ends at the catalogue controls. The picker floats over the
-   list so the paper and the client strip stay still while choosing a filter. */
-#catalog [hidden]{display:none}
-.catalog-head,.picker,.sides,.order{display:flex;align-items:center}
-.catalog-head{gap:.72rem;margin-bottom:.41rem}
-.catalog-head h2{flex:1;margin:0}
-.picker{position:relative;color:var(--muted);font-size:.81rem;height:1rem;margin-right:-.65rem;z-index:2}
-.picker button{
- border:0;background:none;position:relative;cursor:pointer;touch-action:manipulation;
- padding:0;color:inherit;font:inherit;letter-spacing:-.016em;min-height:2.25rem;
- transition:color .2s,background-color .2s
-}
-.picker button:focus-visible{outline:1px solid currentColor;outline-offset:-2px;border-radius:4px}
-.sides{gap:.25rem}
-.sides button{padding:0 .45rem;color:#74746f}
-.sides button:after{
- content:"";position:absolute;left:.45rem;right:.45rem;bottom:6px;height:1px;
- background:currentColor;opacity:0;transform:scaleX(.45);transition:opacity .22s,transform .32s cubic-bezier(.2,.7,.18,1)
-}
-.sides [aria-pressed=true]{color:#353531}
-.sides [aria-pressed=true]:after{opacity:.55;transform:none}
-#refine{width:2.35rem;display:grid;place-items:center}
-#refine svg{width:1.075rem;height:auto}
-#refine[data-active]:after{content:"";position:absolute;width:4px;height:4px;top:5px;right:5px;border-radius:50%;background:var(--ink)}
-#options{
- position:absolute;right:.6rem;top:calc(100% + .68rem);width:min(13.65rem,85vw);
- max-height:min(17rem,90svh);overflow:auto;overscroll-behavior:contain;
- color:var(--ink);padding:.37rem;background:var(--paper);border:1px solid #46463820;
- border-radius:.78rem;box-shadow:inset 0 1px #fff,0 2px 4px #26261d09,0 10px 28px -5px #312f2724;
- transform-origin:top right
-}
-#options:before{content:"";position:absolute;inset:0;background:var(--pulp) 0 0/310px;opacity:.065;pointer-events:none}
-#options.above{top:auto;bottom:calc(100% + .68rem);transform-origin:bottom right}
-#options button{border-radius:.42rem}
-.choices button{width:100%;display:flex;align-items:center;padding:0 .65rem;gap:.65rem;font-size:.86rem}
-.choices button:before{
- content:"";height:.31rem;width:.58rem;border:solid currentColor;border-width:0 0 1.45px 1.45px;
- transform:translateY(-2px) rotate(-45deg);opacity:0
-}
-.choices [aria-pressed=true]:before{opacity:1}
-.choices span{margin-left:auto;color:#73736d;font:400 .67rem Mark,monospace}
-.order{border-top:1px solid #48484521;margin-top:.32rem;padding-top:.32rem;gap:.2rem}
-.order button{flex:1;color:#66665f;font-size:.77rem;min-height:2rem}
-.order button:first-child{flex:1.65}
-.order [aria-pressed=true]{background:#48484510;box-shadow:inset 0 1px 2px #32322c13;color:#353531}
-.catalog-body{overflow:clip;min-height:calc(3 * max(var(--row),2.35rem))}
-.catalog-body ul{max-height:calc(5 * max(var(--row),2.75rem));overflow:auto;scrollbar-width:thin;scrollbar-color:#a8a8a3 transparent}
-.catalog-body a:focus-visible{outline-offset:-2px}
-.catalog-body svg{display:block}
-.catalog-body .end{transition:transform .3s cubic-bezier(.22,.68,.21,1)}
-.catalog-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(hover:hover){
- #options button:hover{background-color:#4848450d}
- .sides button:hover,#refine:hover{color:#292925}
- #products a:hover .end{transform:translate(1.5px,-1.5px)}
- #services a:hover .end{transform:translateY(-1.5px)}
-}
-@media(max-width:36rem),(pointer:coarse){
- .catalog-body{min-height:132px}
- .picker button,#options button{min-height:44px}
- .sides button:after{bottom:10px}
- #options{top:calc(100% + .94rem)}
- #options.above{bottom:calc(100% + .94rem)}
-}
-@media(max-width:36rem){
- .catalog-head,.catalog-head h2{gap:.46rem}
- .picker{font-size:.77rem}
- .sides{gap:0}
- #products strong{width:4.22rem}
- #services strong{width:7rem}
- #services .row>span:not(.end){line-height:1.24;text-wrap:pretty}
-}
-@media(max-width:23.5rem){
- .catalog-head,.catalog-head h2{gap:.28rem}
- .sides button{padding-inline:.32rem}
- .sides button:after{inset-inline:.32rem}
- #catalog .row{gap:.32rem}
- #services strong{width:6.5rem;font-size:.88rem}
-}
-@media(max-width:20.5rem){
- .catalog-head h2:after{display:none}
- .picker{font-size:.735rem}
-}
-@media(prefers-reduced-motion:reduce){
- .picker button,.sides button:after,.catalog-body .end{transition:none}
- .catalog-body a:hover .end{transform:none!important}
+@media(max-width:21rem){
+ .action>span:not(.end){font-size:.8rem}
+ .action{gap:.26rem}
 }
 
 /* The right tip folds behind the cut in the paper. Only that facet
@@ -523,58 +440,19 @@ html.visiting #door{visibility:hidden}
     </ul>
   </section>
 
-  <section aria-labelledby="independent" id="catalog">
-    <div class="catalog-head">
-      <h2 id="independent">Independent</h2>
-      <div class="picker" hidden>
-        <div class="sides" role="group" aria-label="Browse independent work">
-          <button type="button" data-side="products" aria-controls="products" aria-pressed="true">Products</button>
-          <button type="button" data-side="services" aria-controls="services" aria-pressed="false">Services</button>
-        </div>
-        <button type="button" id="refine" aria-controls="options" aria-expanded="false" aria-label="Filter and sort products" title="Filter and sort">
-          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.35" aria-hidden="true">
-            <path d="M2 5.5h3m3.6 0H16M2 12.5h7.4m3.6 0h3"/>
-            <circle cx="6.8" cy="5.5" r="1.8"/><circle cx="11.2" cy="12.5" r="1.8"/>
-          </svg>
-        </button>
-        <div id="options" hidden>
-          <div class="choices" role="group" aria-label="Category"></div>
-          <div class="order" role="group" aria-label="Sort by">
-            <button data-sort="featured">Featured</button>
-            <button data-sort="asc" aria-label="Sort A to Z">A–Z</button>
-            <button data-sort="desc" aria-label="Sort Z to A">Z–A</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="catalog-body">
-      <ul id="products" aria-label="Products">
-        <li data-kind="Startups"><a class="row action" href="https://tapvent.com" target="_blank" rel="noopener noreferrer">
-          <strong>Vent</strong><span><span class="long">One payment, multiple accounts</span><span class="short">Multi-account payments</span></span><span class="end"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></svg></span>
-        </a></li>
-        <li data-kind="Games"><a class="row action" href="https://distle.io" target="_blank" rel="noopener noreferrer">
-          <strong>Distle</strong><span><span class="long">A daily word association game</span><span class="short">Daily word association game</span></span><span class="end"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></svg></span>
-        </a></li>
-        <li data-kind="Games"><a class="row action" href="https://redcage.io" target="_blank" rel="noopener noreferrer nofollow">
-          <strong>RedCage</strong><span>Game in development</span><span class="end"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></svg></span>
-        </a></li>
-      </ul>
-      <ul id="services" aria-label="Services" hidden>
-        <li data-kind="Motion"><a class="row action" href="mailto:Akhtar_26001023@utp.edu.my?subject=Launch%20film" aria-label="Email Akhtar about a launch film">
-          <strong>Launch films</strong><span>Product reveals and demos</span><span class="end"><svg aria-hidden="true" style="stroke-width:1.22;stroke-linejoin:round" viewBox="0 0 16 16"><path d="M1.25 3h13.5v10H1.25z M1.5 3.5 8 8.7l6.5-5.2"/></svg></span>
-        </a></li>
-        <li data-kind="Motion"><a class="row action" href="mailto:Akhtar_26001023@utp.edu.my?subject=Brand%20bumper" aria-label="Email Akhtar about a brand bumper">
-          <strong>Brand bumpers</strong><span>Animated intros and outros</span><span class="end"><svg aria-hidden="true" style="stroke-width:1.22;stroke-linejoin:round" viewBox="0 0 16 16"><path d="M1.25 3h13.5v10H1.25z M1.5 3.5 8 8.7l6.5-5.2"/></svg></span>
-        </a></li>
-        <li data-kind="Motion"><a class="row action" href="mailto:Akhtar_26001023@utp.edu.my?subject=3D%20animation" aria-label="Email Akhtar about 3D animation">
-          <strong>3D animation</strong><span>Product shots and loops</span><span class="end"><svg aria-hidden="true" style="stroke-width:1.22;stroke-linejoin:round" viewBox="0 0 16 16"><path d="M1.25 3h13.5v10H1.25z M1.5 3.5 8 8.7l6.5-5.2"/></svg></span>
-        </a></li>
-        <li data-kind="Posters"><a class="row action" href="mailto:Akhtar_26001023@utp.edu.my?subject=Poster%20design" aria-label="Email Akhtar about poster design">
-          <strong>Posters</strong><span>Print and digital campaigns</span><span class="end"><svg aria-hidden="true" style="stroke-width:1.22;stroke-linejoin:round" viewBox="0 0 16 16"><path d="M1.25 3h13.5v10H1.25z M1.5 3.5 8 8.7l6.5-5.2"/></svg></span>
-        </a></li>
-      </ul>
-    </div>
-    <p role="status" class="catalog-status"></p>
+  <section aria-labelledby="independent">
+    <h2 id="independent">Independent</h2>
+    <ul>
+      <li><a class="row action" href="https://tapvent.com" target="_blank" rel="noopener noreferrer">
+        <strong>Vent</strong><span>One payment, multiple accounts</span><span class="end"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></svg></span>
+      </a></li>
+      <li><a class="row action" href="https://distle.io" target="_blank" rel="noopener noreferrer">
+        <strong>Distle</strong><span>A daily word association game</span><span class="end"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></svg></span>
+      </a></li>
+      <li><a class="row action" href="https://redcage.io" target="_blank" rel="noopener noreferrer nofollow">
+        <strong>RedCage</strong><span>Game in development</span><span class="end"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></svg></span>
+      </a></li>
+    </ul>
   </section>
 
   <section aria-labelledby="clients">
@@ -636,120 +514,6 @@ html.visiting #door{visibility:hidden}
   <div class="registration" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </main>
 
-<script>
-// Keep independent selections on each side. The HTML order is the featured order.
-(()=>{
- const root=document.getElementById('catalog');
- const picker=root.querySelector('.picker'), trigger=root.querySelector('#refine');
- const menu=root.querySelector('#options'), choices=menu.querySelector('.choices');
- const body=root.querySelector('.catalog-body');
- const status=root.querySelector('[role=status]');
- const tabs=[...root.querySelectorAll('[data-side]')];
- const sections=tabs.map(tab=>{
-   const list=document.getElementById(tab.dataset.side);
-   return {tab,list,name:tab.textContent,items:[...list.children],category:'',sort:'featured'}
- });
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let current=sections[0];
- const pressed=(el,value)=>el.setAttribute('aria-pressed',String(value));
- const label=item=>item.querySelector('strong').textContent;
- function appear(el,frames){
-   if(!reduced.matches && el.animate){
-     el.getAnimations().forEach(a=>a.cancel());
-     el.animate(frames,{duration:240,easing:'cubic-bezier(.18,.72,.22,1)'});
-   }
- }
- function render(){
-   const before=body.getBoundingClientRect().height;
-   body.getAnimations().forEach(a=>a.cancel());
-   const {items,list,category,sort,name}=current;
-   for(const side of sections){
-     side.list.hidden=side!==current;
-     pressed(side.tab,side===current);
-     side.tab.textContent=side===current && category ? category : side.name;
-     side.tab.setAttribute('aria-label',side===current && category ? category+' · Show all '+side.name.toLowerCase() : side.name);
-   }
-   const rows=items.filter(item=>!category||item.dataset.kind===category);
-   if(sort!=='featured'){
-     const dir=sort==='asc'?1:-1;
-     rows.sort((a,b)=>dir*label(a).localeCompare(label(b),'en',{numeric:true}));
-   }
-   list.replaceChildren(...rows);
-   list.scrollTop=0;
-   trigger.toggleAttribute('data-active',!!category||sort!=='featured');
-   trigger.setAttribute('aria-label','Filter and sort '+list.id+(category?', '+category:''));
-   status.textContent=(category||name)+', '+rows.length+' '+(rows.length===1?'result':'results');
-   const after=body.getBoundingClientRect().height;
-   if(before!==after)appear(body,[{height:before+'px'},{height:after+'px'}]);
-   appear(list,[{opacity:.45,transform:'translateY(4px)'},{opacity:1,transform:'none'}]);
- }
- function close(restore=false){
-   if(menu.hidden)return;
-   trigger.setAttribute('aria-expanded','false');
-   menu.hidden=true;
-   if(restore)trigger.focus({preventScroll:true});
- }
- function place(){
-   if(menu.hidden)return;
-   const bounds=picker.getBoundingClientRect();
-   const above=bounds.top,below=innerHeight-bounds.bottom;
-   menu.style.maxHeight='';
-   menu.classList.toggle('above',below<menu.scrollHeight+32 && above>below);
-   menu.style.maxHeight=Math.max(96,Math.max(below,above)-32)+'px';
- }
- function open(){
-   const {items,category,sort,name}=current;
-   const kinds=['',...new Set(items.map(item=>item.dataset.kind))];
-   choices.replaceChildren(...kinds.map(kind=>{
-     const button=document.createElement('button'), count=document.createElement('span');
-     button.dataset.category=kind;
-     button.textContent=kind||'All '+name.toLowerCase();
-     count.textContent=String(items.filter(item=>!kind||item.dataset.kind===kind).length).padStart(2,'0');
-     count.setAttribute('aria-hidden','true');
-     button.append(count);
-     pressed(button,kind===category);
-     return button;
-   }));
-   for(const b of menu.querySelectorAll('[data-sort]'))pressed(b,b.dataset.sort===sort);
-   trigger.setAttribute('aria-expanded','true');
-   menu.hidden=false;
-   place();
-   choices.querySelector('[aria-pressed=true]').focus({preventScroll:true});
-   appear(menu,[{opacity:0,transform:'scale(.97)'},{opacity:1,transform:'none'}]);
- }
- for(const side of sections)side.tab.addEventListener('click',()=>{
-   close();
-   if(current===side){
-     if(!side.category)return;
-     side.category='';
-   }
-   current=side;
-   render();
- });
- trigger.addEventListener('click',()=>menu.hidden?open():close(true));
- menu.addEventListener('click',event=>{
-   const button=event.target.closest('button');
-   if(!button)return;
-   if('category' in button.dataset)current.category=button.dataset.category;
-   else current.sort=button.dataset.sort;
-   close(true);
-   render();
- });
- picker.addEventListener('keydown',event=>{
-   if(menu.hidden)return;
-   if(event.key==='Escape'){event.preventDefault();close(true);return}
-   const step={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[event.key];
-   if(!step)return;
-   const buttons=[...menu.querySelectorAll('button')];
-   event.preventDefault();
-   buttons[(buttons.indexOf(document.activeElement)+step+buttons.length)%buttons.length].focus();
- });
- document.addEventListener('pointerdown',event=>{if(!picker.contains(event.target))close()});
- document.addEventListener('focusin',event=>{if(!picker.contains(event.target))close()});
- window.addEventListener('resize',place);
- picker.hidden=false;
-})();
-</script>
 <script>
 // One repeat shares the original artwork. Its two half-gaps form one full gap at the seam.
 (()=>{

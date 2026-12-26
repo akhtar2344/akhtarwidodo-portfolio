@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="revision" content="e1773a149f5e">
+  <meta name="revision" content="db1a79a66548">
   <meta charset="utf-8">
   <script>
   (function(){
@@ -328,7 +328,11 @@ button.action:hover svg{transform:rotate(90deg)}
 
 /* Artwork is loaded on demand. Nothing from Room is loaded on the index. */
 html:has(dialog[open]){overflow:hidden}
-#folio{width:min(100%,48rem);margin:auto;padding:0 clamp(1rem,4vw,2rem) 1.4rem;border:0;
+#folio{
+ --pad:clamp(1rem,4vw,2rem);
+ --max-art:min(60svh,34rem);
+ --frame:44rem;
+ width:min(100%,calc(var(--frame) + 2 * var(--pad)));margin:auto;padding:0 var(--pad) 1.4rem;border:0;
  background:var(--paper);color:var(--ink);max-height:100vh;max-height:100dvh;overscroll-behavior:contain}
 #folio::backdrop{background:#1515139c}
 #folio[open]{animation:reveal .2s ease-out}
@@ -340,9 +344,19 @@ html:has(dialog[open]){overflow:hidden}
 #folio nav svg{width:18px;stroke:currentColor;fill:none;stroke-width:1.55}
 #dismiss{margin-left:auto}
 #position{font:400 .74rem Mark,monospace;color:var(--muted);padding-inline:.25rem}
-.art{display:grid;grid-template:100% / 100%;place-items:center;height:min(55vh,27rem);height:min(55svh,27rem)}
-.art:not(.mark){background:#111}
-.art video,.art:not(.mark) img{object-fit:contain;min-height:0;height:100%;max-height:min(55svh,27rem)}
+/* Fit each film to its native frame, including narrow phone screens. */
+#folio[data-format="square"]{--frame:var(--max-art)}
+#folio[data-format="portrait"]{--frame:max(16.5rem,calc(var(--max-art) * .6))}
+#folio[data-format="wide"]{--frame:min(44rem,calc(var(--max-art) * 16 / 9))}
+.art{display:grid;grid-template:100% / 100%;place-items:center;aspect-ratio:16/9}
+.art.mark{aspect-ratio:1.62}
+#folio[data-format="square"] .art{aspect-ratio:1}
+#folio[data-format="portrait"] .art{aspect-ratio:3/5}
+.art video,.art:not(.mark) img{min-width:0;min-height:0;object-fit:contain}
+@media(max-height:32rem) and (orientation:landscape){
+ #folio nav{position:sticky;top:0;background:var(--paper);z-index:2}
+}
+@media(max-width:24rem){#caption{display:none}}
 #folio h2{display:block;margin:1rem 0 .28rem;font:610 1.1rem/1.35 Inter,Arial,sans-serif;letter-spacing:-.03em;text-transform:none;color:var(--ink)}
 #folio p{color:var(--muted);font-size:.94rem;max-width:35rem;text-wrap:pretty}
 @media(prefers-reduced-motion:reduce){
@@ -531,6 +545,8 @@ html.visiting #door{visibility:hidden}
    art.dataset.work=id;
    const isMark=!button.querySelector('img')||button.classList.contains('mark');
    art.classList.toggle('mark',isMark);
+   dialog.dataset.format=isMark?'logo':id==='rain'?'portrait':
+     (id==='reset'||id==='prompts')?'square':'wide';
    if(isMark){
      const img=new Image();
      img.src='media/'+id+'.svg';

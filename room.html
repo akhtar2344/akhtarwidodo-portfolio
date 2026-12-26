@@ -470,6 +470,29 @@ body[data-view=work] header{visibility:hidden;opacity:0;transition:opacity .18s,
 .sl .disc{position:absolute;inset:2.2%;transition:transform .67s cubic-bezier(.2,.72,.19,1)}
 .sl .disc img{width:100%;display:block;transition:transform .84s cubic-bezier(.19,.76,.23,1)}
 .sl .disc:after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 19deg,transparent,#ffe1c349 29deg,transparent 45deg,transparent 175deg,#dbe0ff50 209deg,transparent 225deg);mask-image:radial-gradient(closest-side,transparent 33%,#000 36%)}
+/* The colour follows each pressing as the catalogue is filtered or sorted.
+   Keep the grooves on the rotating layer and the reflections above it. */
+.sl .disc[data-vinyl]{isolation:isolate}
+.sl .disc[data-vinyl="vent"] img{filter:url(#vent-vinyl)}
+.sl .disc[data-vinyl="red-cage"] img{filter:url(#cage-vinyl)}
+.sl .disc[data-vinyl]:before{
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ border-radius:50%
+}
+.sl .disc[data-vinyl="vent"]:before{
+ background:radial-gradient(closest-side,
+   transparent 2.35%,#571027 2.7%,#6e1a2f 5.1%,transparent 5.55%,
+   transparent 26.8%,#6e1a2fcb 27.1% 27.6%,transparent 27.95%,
+   transparent 29.45%,#6e1a2f 29.8% 31.55%,#501020 31.9%,transparent 32.25%,
+   transparent 94.8%,#6e1a2fc9 95.1% 95.8%,transparent 96.1%)
+}
+.sl .disc[data-vinyl="red-cage"]:before{
+ background:radial-gradient(closest-side,
+   transparent 2.4%,#8d0906 2.8%,#c51009eb 3.8%,#ce110be6 32.45%,transparent 32.95%)
+}
+.sl .disc[data-vinyl="red-cage"]:after{
+ background:conic-gradient(from 19deg,transparent,#ffe2c840 29deg,transparent 45deg,transparent 175deg,#ffbcab40 209deg,transparent 225deg)
+}
 .sl .nm{pointer-events:none}
 .sl .nm a{display:inline-block;color:inherit;text-decoration:none;pointer-events:auto;padding:8px 7px 8px 0;margin:-8px 0}
 .sl .nm span{pointer-events:none}
@@ -582,6 +605,21 @@ body[data-view=work] header{visibility:hidden;opacity:0;transition:opacity .18s,
 </style>
 </head>
 <body data-view="">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+ <defs>
+  <filter id="vent-vinyl" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+   <feColorMatrix values=".9 .1 0 0 0   .9 .1 0 0 0   .9 .1 0 0 0   0 0 0 1 0"/>
+   <feComponentTransfer>
+    <feFuncR type="table" tableValues=".47 .64 .76 .86 .93 .96 .98 .995 1"/>
+    <feFuncG type="table" tableValues=".435 .62 .75 .85 .92 .95 .98 .995 1"/>
+    <feFuncB type="table" tableValues=".455 .63 .75 .84 .90 .94 .97 .99 1"/>
+   </feComponentTransfer>
+  </filter>
+  <filter id="cage-vinyl" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+   <feColorMatrix values="-.22 0 1.18 0 0   .88 .23 -.14 0 0   .91 .06 -.06 0 0   0 0 0 1 0"/>
+  </filter>
+ </defs>
+</svg>
 <div id="stage">
 <div id="world" aria-hidden="true"></div>
 <div id="gl" aria-hidden="true"></div>
@@ -1185,8 +1223,8 @@ function booksDom(){
 /* Record sleeves and the gallery lift */
 const SHELF={product:{t:'Product',k:'sl',items:[
   {t:'Distle',d:'A daily word association game',g:'Games',u:'https://distle.io'},
-  {t:'Vent',d:'One payment, multiple accounts',g:'Startups',u:'https://tapvent.com'},
-  {t:'RED CAGE',d:'Globe of Death. It gets crowded.',status:'In development',g:'Games',u:'https://redcage.io'}]},
+  {t:'Vent',vinyl:'vent',d:'One payment, multiple accounts',g:'Startups',u:'https://tapvent.com'},
+  {t:'RED CAGE',vinyl:'red-cage',d:'Globe of Death. It gets crowded.',status:'In development',g:'Games',u:'https://redcage.io'}]},
  work:{t:'Work',k:'lf',tabs:['All','Brand','Motion','Interface'],items:[
   {t:'Sonar',d:'Brand identity system',g:'Brand'},{t:'Motion studies',d:'3D brand motion in Blender',g:'Motion'},{t:'Level',d:'Interactive catalogue',g:'Interface'},{t:'Wangku',d:'App design',g:'Interface'},{t:'Mandiri dashboard',d:'Data interface',g:'Interface'},{},{},{}]}};
 let sheet='',sk=0;
@@ -1196,7 +1234,7 @@ const card=(q,i)=>{
     <div class="it">
       <div class="sq">
         <button class="record" aria-label="Show ${q.t} vinyl" aria-pressed="false">
-          <span class="disc"><img decoding="async" src="press-${i}-a.webp?v=ebd352b7f305" alt=""></span>
+          <span class="disc"${q.vinyl?` data-vinyl="${q.vinyl}"`:''}><img decoding="async" src="press-${i}-a.webp?v=ebd352b7f305" alt=""></span>
           <img class="cov" decoding="async" src="s_none.webp?v=ebd352b7f305" alt="">
         </button>
         <div class="nm">${label}<span>${q.d}</span>${q.status?`<span><small>${q.status}</small></span>`:''}</div>

@@ -9,7 +9,7 @@
 <link rel="icon" href="/aw-favicon.svg?v=ebd352b7f305" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/aw-apple-touch-icon.png?v=ebd352b7f305" sizes="180x180">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta name="revision" content="9f80ebd94e62">
+<meta name="revision" content="d6a884c541bb">
 <meta name="theme-color" content="#0d0914">
 <link rel="preload" as="image" href="p-portrait.webp?v=ebd352b7f305" media="(max-aspect-ratio:74/100)" fetchpriority="high">
 <link rel="preload" as="image" href="p-interior.webp?v=ebd352b7f305" fetchpriority="high">
@@ -815,63 +815,103 @@ function orbitPicture(cv){
     }
     g.restore()
   }
-  // The existing CRT clock drives both channels and the changeover.
-  // Store one field, including any interrupted retune, at the tube's native resolution.
-  let memory=null,retune=-1;
-  function capture(t){
-    if(!memory){
-      const buffer=document.createElement('canvas');
-      buffer.width=cv.width;buffer.height=cv.height;
-      memory=buffer.getContext('2d',{alpha:false});
+  // A retune loses horizontal sync before the new field rolls into lock.
+  // Copy scan lines at 1:1 throughout. The CRT bezel and raster stay fixed.
+  let retune=-1,memory,noise,channelStamp;
+  function surface2d(w,h,alpha=false){
+    const c=document.createElement('canvas');
+    c.width=w;c.height=h;
+    return c.getContext('2d',{alpha})
+  }
+  // Sample a different window of a single noise plate on each field.
+  function makeSnow(){
+    const n=surface2d(cv.width+193,cv.height+151);
+    if(!n)return;
+    const {width:w,height:h}=n.canvas,pixels=n.createImageData(w,h);
+    for(let i=0;i<pixels.data.length;i+=4){
+      const v=9+225*Math.random()**2.25;
+      pixels.data[i]=v*.87;pixels.data[i+1]=v*.96;
+      pixels.data[i+2]=v+14;pixels.data[i+3]=255
     }
-    if(!memory)return;
+    n.putImageData(pixels,0,0);
+    return n.canvas
+  }
+  // The receiver inserts its digits after tuning, so they stay steady
+  // even when the incoming broadcast is out of sync.
+  function makeStamp(ch){
+    const ctx=surface2d(120,46,true);
+    if(!ctx)return;
+    const glyphs=[
+      [15,16,16,16,16,16,15],[17,17,17,31,17,17,17],
+      [14,17,17,17,17,17,14],ch?[30,1,1,14,16,16,31]:[4,12,4,4,4,4,14]
+    ];
+    ctx.beginPath();
+    glyphs.forEach((rows,i)=>rows.forEach((bits,y)=>{
+      for(let x=0;x<5;x++)if(bits&(16>>x))
+        ctx.rect(8+i*24+(i>1?10:0)+x*4,8+y*4,4,4)
+    }));
+    ctx.save();ctx.translate(2,3);ctx.fillStyle='#010f11';ctx.fill();ctx.restore();
+    ctx.shadowBlur=6;ctx.shadowColor='#36ff84bf';ctx.fillStyle='#79ff97';ctx.fill();
+    return ctx.canvas
+  }
+  const stamps=[];
+  function capture(t,ch){
+    if(!memory)memory=surface2d(cv.width,cv.height);
+    if(!noise)noise=makeSnow();
+    if(!memory||!noise)return;
     memory.drawImage(cv,0,0);
-    retune=t;
+    channelStamp=stamps[ch]||(stamps[ch]=makeStamp(ch));
+    // On a second turn of the dial go straight to the noisy splice,
+    // rather than recording the previous channel number into the picture.
+    retune=retune<0?t:t-.17
   }
   function tuneFrame(t){
-    const u=(t-retune)/.66;
-    if(u>=1||calm.matches){retune=-1;return}
-    if(retune<0)return;
-    const w=cv.width,h=cv.height,opening=u>=.34;
-    const shut=smooth(u,.025,.34),spread=smooth(u,.34,.825);
-    const pinch=shut-spread;
-    const strength=shut*(1-smooth(u,.34,.96));
-    const rebound=sin(Math.PI*smooth(u,.825,1))*.024;
-    const height=h*(1-.989*pinch+rebound),top=(h-height)*.5;
-    // The old picture folds down. At the narrowest line the other live
-    // channel takes over, with a little vertical overshoot as sync locks.
-    if(opening)memory.drawImage(cv,0,0);
-    g.save();g.resetTransform();g.globalCompositeOperation='source-over';
-    g.globalAlpha=1;g.fillStyle='#020513';g.fillRect(0,0,w,h);
-    const wave=sin(2*Math.PI*u),skew=wave*pinch*w*.047;
-    const width=w*(1+.14*pinch);
-    const left=(w-width)*.5;
-    g.transform(1,0,skew/height,1,left-skew*.5,top);
-    g.drawImage(memory.canvas,0,0,width,height);
-    g.globalCompositeOperation='lighter';
-    // Short delayed echoes stay registered with the picture, inside the bezel.
-    const trail=strength*w*.061;
-    for(let j=1;j<=3;j++){
-      g.globalAlpha=strength*.19/j;
-      g.drawImage(memory.canvas,-trail*j,0,width,height);
-      g.drawImage(memory.canvas,trail*j,0,width,height)
+    const dt=t-retune;
+    if(dt>=1.24||calm.matches){retune=-1;return}
+    const w=cv.width,h=cv.height;
+    g.save();g.resetTransform();g.globalCompositeOperation='source-over';g.globalAlpha=1;
+    if(dt<.57){
+      const frame=Math.floor(dt*60),outgoing=dt<.163;
+      const drop=smooth(dt,0,.16),lock=smooth(dt,.175,.49);
+      const loss=drop*(1-lock),snow=smooth(dt,.032,.141)*(1-smooth(dt,.195,.36));
+      const roll=Math.round(h*(outgoing?-.47*drop:.48*(1-lock)));
+      if(!outgoing)memory.drawImage(cv,0,0);
+      const source=memory.canvas,nx=(frame*83)%193,ny=(frame*59)%151;
+      g.fillStyle='#050913';g.fillRect(0,0,w,h);
+      const tear=h*((dt*2.76+.76)%1);
+      // Wrapped fields have a moving blanking interval. Nearby scanlines
+      // share a horizontal error, with short bursts of independent jitter.
+      for(let y=0;y<h;){
+        const sy=(y-roll+h)%h,d=(y-tear)/14;
+        const rows=Math.min(h-y,h-sy,Math.abs(d)<2?2:10);
+        const dx=Math.round(loss*(6*sin(y*.09+frame)+32/(1+d*d)+4*sin(frame*11+y*.67)));
+        g.drawImage(source,0,sy,w,rows,dx,y,w,rows);
+        y+=rows
+      }
+      g.globalCompositeOperation='lighter';g.globalAlpha=.22*loss;
+      g.drawImage(source,14*loss,roll+2);
+      g.globalCompositeOperation='source-over';
+      g.globalAlpha=.96*snow+.035*loss;
+      g.drawImage(noise,nx,ny,w,h,0,0,w,h);
+      const seam=roll<0?h+roll:roll;
+      g.globalAlpha=.82*loss;g.fillStyle='#020713';g.fillRect(0,seam-9,w,16);
+      const residue=drop*(1-smooth(dt,.28,.57));
+      for(let i=0;i<6;i++){
+        const y=Math.floor((tear+i*i*5+frame%3)%h),n=i===0?13:i===1?4:1;
+        g.globalAlpha=residue*(i<2?.8:.54);
+        g.drawImage(noise,nx,ny+i*18,w,n,0,y,w,n)
+      }
+      g.globalAlpha=.65*residue;g.fillStyle='#d2eaff';
+      g.fillRect(0,tear-2,w,1);g.fillRect(w*.37,tear+14,w*.56,2)
     }
-    g.resetTransform();
-    const edge=Math.min(h*.5,height*.5);
-    const flare=sin(Math.PI*smooth(u,.13,.56));
-    for(const sign of [-1,1]){
-      const y=h*.5+sign*edge;
-      g.save();g.translate(w*.5,y);g.scale(1,10+strength*28);
-      g.globalAlpha=Math.min(.86,.58*strength+.29*flare);g.fillStyle=beam;
-      g.fillRect(-w*.5,-1,w,2);g.restore();
-      g.fillStyle='#74dfff';g.globalAlpha=.74*strength;
-      g.fillRect(0,y-.7,w,1.4);
-      g.globalAlpha=.2*strength;g.fillRect(0,y-sign*(4+11*spread),w,1)
+    if(channelStamp&&dt>.156){
+      g.globalAlpha=smooth(dt,.156,.19)*(1-smooth(dt,1.07,1.24));
+      g.drawImage(channelStamp,w-channelStamp.width-23,17)
     }
     g.restore()
   }
   draw.capture=capture;
-  draw.cancelTune=()=>{retune=-1};
+  draw.cancelTune=()=>{if(retune<0)return false;retune=-1;return true};
   function draw(t,into=0,variant=0){
     if(last===t&&lastIn===into&&alt===variant&&t!==0)return;
     last=t;alt=variant;lastIn=into;
@@ -1073,7 +1113,7 @@ const game=(()=>{
     }
   }
   function step(dt,t,phase,busy=false){
-    if(phase!==0||calm.matches||moving)draw.cancelTune();
+    if((phase!==0||calm.matches||moving)&&draw.cancelTune())old=-1;
     if(prev===1&&phase===1||phase<0){prev=phase;return}
     if(prev!==phase){
       if(!motion||phase===0||phase===1){
@@ -1086,7 +1126,7 @@ const game=(()=>{
     }
     if(phase<1){
       if(style!==target){
-        if(!calm.matches&&!phase&&!moving)draw.capture(t);
+        if(!calm.matches&&!phase&&!moving)draw.capture(t,target);
         style=target;old=-1;
       }
       const interval=bagTime>0?1/30:1/60;

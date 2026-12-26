@@ -9,7 +9,7 @@
 <link rel="icon" href="/aw-favicon.svg?v=ebd352b7f305" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/aw-apple-touch-icon.png?v=ebd352b7f305" sizes="180x180">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta name="revision" content="ebd352b7f305">
+<meta name="revision" content="170bb36bb84e">
 <meta name="theme-color" content="#0d0914">
 <link rel="preload" as="image" href="p-portrait.webp?v=ebd352b7f305" media="(max-aspect-ratio:74/100)" fetchpriority="high">
 <link rel="preload" as="image" href="p-interior.webp?v=ebd352b7f305" fetchpriority="high">
@@ -506,6 +506,27 @@ body[data-view=work] header{visibility:hidden;opacity:0;transition:opacity .18s,
 }
 @media(prefers-reduced-motion:reduce){#sheet.sl .it{transition:none}}
 
+
+#sheet.sl #shH{flex-direction:column;align-items:center;gap:clamp(8px,1.8vh,22px);padding-bottom:clamp(22px,3.8vh,46px)}
+#sheet.sl #tabs{font-size:clamp(14px,1.05vw,17px);gap:clamp(14px,2vw,26px);align-items:center;overflow:visible}
+#tabs [role=group]{display:flex;gap:clamp(14px,2vw,26px)}
+#tabs button{position:relative}
+#tabs button:after{content:"";position:absolute;inset:auto 0 6px;height:1px;background:currentColor;opacity:0;transform:scaleX(.45);transition:transform .3s var(--e),opacity .22s}
+#tabs [aria-pressed=true]:after{transform:none;opacity:.65}
+#tabs label{display:flex;align-items:center;position:relative;gap:clamp(14px,2vw,26px);color:#d5c6b6}
+#tabs label:before{content:"";height:14px;width:1px;background:currentColor;opacity:.28}
+#tabs select{font:inherit;appearance:none;color:inherit;cursor:pointer;background:none;border:0;padding:0 18px 0 0;height:44px}
+#tabs label svg{position:absolute;right:0;pointer-events:none}
+#tabs option{color:#f5e8dc;background:#271e22}
+#tabs :focus-visible{box-shadow:0 1px currentColor}
+@media(min-width:761px){
+ #sheet.sl #grid{display:flex;flex-wrap:wrap;justify-content:center;--space:clamp(20px,3.3vw,64px);gap:42px var(--space)}
+ #sheet.sl #grid li{width:calc((100% - 2 * var(--space)) / 3 - .1px)}
+}
+@media(max-width:355px){
+ #sheet.sl #tabs{font-size:13px}
+ #sheet.sl #tabs,#tabs label,#tabs [role=group]{gap:10px}
+}
 </style>
 </head>
 <body data-view="">
@@ -1065,13 +1086,15 @@ function booksDom(){
 
 /* Record sleeves and the gallery lift */
 const SHELF={product:{t:'Product',k:'sl',items:[
-  {t:'Distle',d:'The daily word game about distance',u:'https://distle.io'},{t:'Vent',d:'Multi-source payment infrastructure',u:'https://tapvent.com'},{t:'Motion',d:'3D brand motion, soon'},{},{},{}]},
+  {t:'Distle',d:'A daily word association game',g:'Games',u:'https://distle.io'},
+  {t:'Vent',d:'One payment, multiple accounts',g:'Startups',u:'https://tapvent.com'},
+  {t:'RedCage',d:'Game in development',g:'Games',u:'https://redcage.io'}]},
  work:{t:'Work',k:'lf',tabs:['All','Brand','Motion','Interface'],items:[
   {t:'Sonar',d:'Brand identity system',g:'Brand'},{t:'Motion studies',d:'3D brand motion in Blender',g:'Motion'},{t:'Level',d:'Interactive catalogue',g:'Interface'},{t:'Wangku',d:'App design',g:'Interface'},{t:'Mandiri dashboard',d:'Data interface',g:'Interface'},{},{},{}]}};
 let sheet='',sk=0;
 const card=(q,i)=>{
-  const label=q.u?`<a href="${q.u}" target="_blank" rel="noopener"><b>${q.t}${GO}</b></a>`:`<b>${q.t}</b>`;
-  return `<li class="in" style="--j:${i}">
+  const label=q.u?`<a href="${q.u}" target="_blank" rel="noopener noreferrer"><b>${q.t}${GO}</b></a>`:`<b>${q.t}</b>`;
+  return `<li class="in" data-kind="${q.g}" style="--j:${i}">
     <div class="it">
       <div class="sq">
         <button class="record" aria-label="Show ${q.t} vinyl" aria-pressed="false">
@@ -1082,6 +1105,41 @@ const card=(q,i)=>{
       </div>
     </div></li>`
 };
+// Reuse the prepared sleeves, including their decoded covers and pointer handlers.
+function bindProductFilters(grid){
+  const controls=$('#tabs'),all=[...grid.children];
+  let category='All';
+  controls.innerHTML='<div role="group" aria-label="Filter products"></div>'+
+    '<label><select aria-label="Sort products"><option value="featured">Featured</option><option value="asc">A–Z</option><option value="desc">Z–A</option></select>'+
+    '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></label>';
+  const group=controls.firstElementChild,order=controls.querySelector('select');
+  const name=row=>row.querySelector('.nm b').textContent;
+  grid.setAttribute('aria-live','polite');
+  function update(){
+    tuckRecords();
+    const rows=all.filter(row=>category==='All'||row.dataset.kind===category);
+    if(order.value!=='featured'){
+      const dir=order.value==='asc'?1:-1;
+      rows.sort((a,b)=>dir*name(a).localeCompare(name(b),'en',{numeric:true}));
+    }
+    for(const b of group.children)b.setAttribute('aria-pressed',String(b.textContent===category));
+    grid.replaceChildren(...rows);
+    if(!calm.matches)rows.forEach((row,i)=>{
+      row.getAnimations().forEach(a=>a.cancel());
+      row.animate([{opacity:.45,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
+        {duration:290,delay:i*32,fill:'backwards',easing:'cubic-bezier(.2,.72,.19,1)'});
+    });
+  }
+  for(const kind of ['All',...new Set(all.map(row=>row.dataset.kind))]){
+    const button=document.createElement('button');
+    button.textContent=kind;
+    button.setAttribute('aria-pressed',String(kind===category));
+    button.onclick=()=>{if(kind!==category){category=kind;update()}};
+    group.append(button);
+  }
+  order.onchange=update;
+}
+
 let preparedRecords=false;
 function products(){
   if(preparedRecords)return;
@@ -1089,6 +1147,7 @@ function products(){
   const grid=$('#grid');
   $('#sheet').className='sl';$('#shT').textContent=SHELF.product.t;
   grid.innerHTML=SHELF.product.items.filter(a=>a.t).map(card).join('');
+  bindProductFilters(grid);
   for(const row of grid.children){
     const button=row.querySelector('button'),link=row.querySelector('a');
     const pics=[...button.querySelectorAll('img')];

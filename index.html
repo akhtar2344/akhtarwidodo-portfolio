@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="revision" content="e238317ed342">
+  <meta name="revision" content="ec7a29d1cfea">
   <meta charset="utf-8">
   <script>
   (function(){
@@ -604,9 +604,9 @@ main>section:last-of-type{flex:none}
 #aperture{pointer-events:none;z-index:6}
 html.visiting,html.visiting body{overflow:hidden;overscroll-behavior:none}
 html.visiting main{z-index:7;pointer-events:none;opacity:0}
-html.visiting #door{visibility:hidden}
+html.visiting #door{opacity:0}
 html.visiting{background:#0d0914}
-html.returning #door{visibility:visible}
+html.returning #door{opacity:1}
 html.returning.over-room{background:transparent}
 /* Use the available phone viewport, with the same section spacing
    whether the bio is visible or not. Keep the link targets intact. */
@@ -1088,8 +1088,8 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
  new MutationObserver(update).observe(door,{attributes:true,attributeFilter:['aria-busy']});
 })();
 </script>
-<script>// The paper index is a complete document. Only an intentional activation
-// instantiates the room, and returning to paper releases the scene.
+<script>// The paper index is a complete document. Prime a static Room,
+// animate on activation, then release the scene on the way back.
 (()=>{
  const door=document.querySelector('#door'),paper=document.querySelector('main');
  const meta=document.querySelector('meta[name="theme-color"]'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
@@ -1107,23 +1107,29 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    door.removeAttribute('aria-busy');meta.content=paperColor;
    door.focus({preventScroll:true})
  };
- // Rasterize the die once, at a fixed size independent of phone DPR.
- // During the move only compositor transforms and opacity change.
- function stencil(inverse){
-   const stamp=document.createElement('canvas');
-   stamp.width=768;stamp.height=600;
-   const g=stamp.getContext('2d');
-   if(!g)throw Error('No 2D context');
-   g.fillStyle=paperColor;
-   if(inverse){
-     g.fillRect(0,0,768,600);g.globalCompositeOperation='destination-out'
-   }
+ // Use the same cutout, hinge and camera path in both directions.
+ // The room stays at its native size behind the paper.
+ let stamp,lip;
+ function prepareCut(){
+   if(!canMove()||stamp)return;
+   const cut=document.createElement('canvas'),roll=document.createElement('canvas');
+   cut.width=768;cut.height=600;roll.width=265;roll.height=328;
+   const g=cut.getContext('2d'),r=roll.getContext('2d');
+   if(!g||!r)return;
+   g.fillStyle=paperColor;g.fillRect(0,0,768,600);
+   g.globalCompositeOperation='destination-out';
    g.setTransform(.25,0,0,.25,52,54);
    g.fill(new Path2D(die),'evenodd');
-   return stamp
+   // The opaque sheet masks the roll. No animated SVG clips, oversized
+   // gradients or per-frame updates to the canvas backing stores.
+   const shade=r.createLinearGradient(0,0,265,0);
+   for(const [stop,color] of [[0,'#f4f3ef'],[.81,'#f4f3ef'],[.84,'#fffefa'],
+       [.877,'#e3e1da'],[.897,'#a6a39d'],[.906,'#484844'],[.908,'rgba(12,10,15,.6)'],[.99,'rgba(12,10,15,0)']])
+     shade.addColorStop(stop,color);
+   r.fillStyle=shade;r.fillRect(0,0,265,328);
+   stamp=cut;lip=roll
  }
  const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
- const frames=fn=>Array.from({length:49},(_,i)=>fn(i/48));
  const matrix=(x,y,s)=>'translate3d('+x+'px,'+y+'px,0) scale('+s+')';
  function flight(duration,build){
    if(!canMove())return Promise.resolve();
@@ -1135,8 +1141,13 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
      function finish(){
        if(done)return;
        done=true;clearTimeout(watch);
-       removeEventListener('resize',finish);reduce.removeEventListener?.('change',finish);
-       layer.remove();tracks.forEach(track=>track.cancel());mask=null;resolve()
+       removeEventListener('resize',resize);reduce.removeEventListener?.('change',finish);
+       layer.replaceChildren();layer.remove();tracks.forEach(track=>track.cancel());mask=null;resolve()
+     }
+     const w=innerWidth,h=innerHeight;
+     function resize(){
+       // Browser bars can resize the visual viewport during a tap.
+       if(innerWidth!==w||Math.abs(innerHeight-h)>Math.max(120,h*.2))finish()
      }
      function play(node,keys){
        tracks.push(node.animate(keys,{duration,fill:'both'}))
@@ -1144,32 +1155,49 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
      mask={cancel:finish};
      try{
        build(layer,play);
+       // One timestamp, even if the iframe and the Index are composited
+       // on different frames. Do not wait for separate ready callbacks.
+       const startAt=performance.now();
+       for(const track of tracks)track.startTime=startAt;
        Promise.all(tracks.map(a=>a.finished)).then(finish,finish);
-       watch=setTimeout(finish,duration+350);
-       addEventListener('resize',finish);reduce.addEventListener?.('change',finish)
+       // Allow for first paint delays on cold devices.
+       watch=setTimeout(finish,duration+450);
+       addEventListener('resize',resize);reduce.addEventListener?.('change',finish)
      }catch(error){finish()}
    })
  }
- function openCut(){
+ function turnPaper(back){
+   if(!canMove())return Promise.resolve();
    const W=innerWidth,H=innerHeight,b=icon.getBoundingClientRect();
+   if(!b.width)return Promise.resolve();
    const px=b.left+.594*b.width,py=b.top+.456*b.height;
-   const start=b.width*.92/661,end=Math.hypot(W,H)/125;
-   const origin=paper.getBoundingClientRect();
-   return flight(790,(layer,play)=>{
-     const stamp=stencil(true);
-     layer.append(stamp);
-     const path=frames(t=>{
-       const fly=Math.max(0,(t-.42)/.58);
-       const z=.63*t+.37*fly*fly;
+   // Stop as soon as the notch and both diagonal edges are offscreen.
+   // A diagonal-only limit left a long motionless tail on phones.
+   const start=b.width*.92/661,span=2*(W+.53*H);
+   const end=1.035*Math.max(span/456,Math.min(span/399,2*W/309));
+   const bounds=paper.getBoundingClientRect();
+   return flight(back?760:810,(layer,play)=>{
+     prepareCut();
+     layer.append(lip,stamp);
+     // Sample one continuous move. Derive every edge from the same
+     // subpixel coordinates so that the sheet cannot separate at speed.
+     const path=Array.from({length:65},(_,i)=>{
+       const t=back?1-i/64:i/64;
+       const z=.38*t+.62*smooth(t);
        const scale=start*Math.pow(end/start,z);
-       const lead=.54*smooth(t/.68)+.46*smooth(fly);
+       const lead=smooth((t-.105)/.765);
        const x=px+(W/2-px)*lead-449.5*scale,y=py+(H/2-py)*lead-279*scale;
-       return {x,y,scale}
+       return {x,y,scale,t}
      });
-     const track=path.map(({x,y,scale})=>({transform:matrix(x,y,scale)}));
-     play(stamp,track);
-     // Four viewport-sized paper margins follow the same track. Their
-     // individual textures never grow to the size of the zoomed die.
+     play(stamp,path.map(({x,y,scale})=>({transform:matrix(x,y,scale)})));
+     play(lip,path.map(({x,y,scale,t})=>{
+       const distance=108+888*smooth((t-.025)/.545);
+       const angle=-19-15*smooth(t/.39);
+       const s=Math.min(scale,1.6);
+       const origin=matrix(x+712.75*s,y+60*s,4*s);
+       return {transform:origin+' rotate('+angle+'deg) translate3d('+((-960-distance)/4)+'px,-117.5px,0)',
+         opacity:1-smooth((t-.46)/.095)}
+     }));
      for(const side of ['left','right','top','bottom']){
        const edge=document.createElement('div');
        edge.style.cssText='width:100%;height:100%;background:'+paperColor;
@@ -1180,43 +1208,18 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
          return {transform:matrix(X,Y,1)}
        }))
      }
-     // The paper rolls down-left inside the real logo, clipped once.
-     const fold=document.createElement('div');
-     fold.style.cssText='width:768px;height:600px;overflow:hidden;clip-path:url(#fold-mask);-webkit-clip-path:url(#fold-mask)';
-     fold.innerHTML='<svg width="0" height="0" style="position:absolute"><defs><clipPath id="fold-mask"><path transform="translate(52 54) scale(.25)" clip-rule="evenodd" d="'+die+'"/></clipPath></defs></svg>';
-     const lip=document.createElement('div');
-     lip.style.cssText='position:absolute;left:712.75px;top:60px;width:1060px;height:1310px;transform-origin:0 0;will-change:transform;background:linear-gradient(to right,#f4f3ef 0%,#f4f3ef 81%,#fffefa 84%,#e3e1da 87.7%,#a6a39d 89.7%,#484844 90.6%,rgba(12,10,15,.6) 90.8%,transparent 99%)';
-     fold.append(lip);layer.append(fold);
-     play(fold,path.map(({x,y,scale},i)=>({transform:matrix(x,y,Math.min(scale,1.44)),opacity:1-smooth((i/48-.65)/.05)})));
-     play(lip,frames(t=>{
-       const distance=108+888*smooth((t-.07)/.63);
-       return {transform:'rotate('+(-19-15*smooth(t/.43))+'deg) translate3d('+(-960-distance)+'px,-470px,0)'}
-     }));
-     play(paper,[{opacity:1,transformOrigin:(px-origin.left)+'px '+(py-origin.top)+'px',transform:'scale(1)'},
-       {offset:.255,opacity:0,transform:'scale(1.065)'},{opacity:0,transform:'scale(1.065)'}])
-   })
- }
- function returnToPaper(scene){
-   const room=scene.contentDocument||scene.ownerDocument;
-   const box=room.querySelector('#home svg')?.getBoundingClientRect();
-   if(!box?.width)return Promise.resolve();
-   const base=Math.min(box.width/2644,box.height/1962);
-   const px=box.left+box.width/2+268*base,py=box.top+box.height/2-81*base;
-   const far=Math.hypot(innerWidth-px,innerHeight-py)/238;
-   return flight(675,(layer,play)=>{
-     const mark=stencil(false);layer.append(mark);
-     const zoom=t=>{
-       const z=Math.min(1,t/.655);
-       return Math.pow(far/base,z*(.54+z*(.82-.36*z)))
-     };
-     play(mark,frames(t=>{
-       const scale=4*base*zoom(t);
-       return {transform:matrix(px-449.5*scale,py-279*scale,scale)}
-     }));
-     play(scene,frames(t=>({transformOrigin:px+'px '+py+'px',
-       transform:'scale('+(1+3*(1-Math.exp(-(zoom(t)-1)/3)))+')'})));
-     play(paper,[{opacity:0},{offset:.61,opacity:0,easing:'cubic-bezier(.18,.64,.17,1)'},{opacity:1}]);
-     door.removeAttribute('aria-busy');meta.content=paperColor
+     if(back){
+       play(paper,[{opacity:0,transform:'translate3d(0,5px,0)'},
+         {offset:.745,opacity:0,transform:'translate3d(0,5px,0)',easing:'cubic-bezier(.22,.62,.24,1)'},
+         {opacity:1,transform:'translate3d(0,0,0)'}]);
+       play(door,[{opacity:0},{offset:.87,opacity:0},{opacity:1}])
+     }else{
+       const transformOrigin=(px-bounds.left)+'px '+(py-bounds.top)+'px';
+       play(door,[{opacity:1},{offset:.115,opacity:0},{opacity:0}]);
+       play(paper,[{opacity:1,transformOrigin,transform:'scale(1)',easing:'ease-in-out'},
+         {offset:.23,opacity:0,transformOrigin,transform:'scale(1.055)'},
+         {opacity:0,transformOrigin,transform:'scale(1.055)'}])
+     }
    })
  }
  function exit(){
@@ -1224,9 +1227,9 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    const el=frame;hiding=true;
    if(!entered){clear();return}
    el.inert=true;
-   root.classList.add('returning');
+   meta.content=paperColor;root.classList.add('returning');
    el.contentWindow.postMessage('paper:close',location.origin);
-   returnToPaper(el).then(()=>{if(frame===el)clear()})
+   turnPaper(true).then(()=>{if(frame===el)clear()})
  }
  // Prime the first still only. The Room runs no animation loop while
  // waiting for a visit. Slow or metered connections load on intent.
@@ -1234,7 +1237,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    if(frame)return frame;
    const el=frame=document.createElement('iframe');
    el.id='visit';el.title='Akhtar Widodo · Room';el.inert=true;
-   el.src=door.href+'?from=paper&v=eaac7738991f';
+   el.src=door.href+'?from=paper&v=ec7a29d1cfea';
    el.onerror=()=>fallback(el);
    document.body.append(el);
    return el
@@ -1250,6 +1253,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    el.opening.then(()=>{
      if(frame!==el||hiding||entered)return;
      if(el.push)history.pushState({fromPaper:true},'','#room');
+     door.removeAttribute('aria-busy');
      entered=true;el.inert=false;meta.content='#0d0914';
      el.contentWindow.focus();el.contentWindow.postMessage('paper:open',location.origin)
    })
@@ -1262,7 +1266,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    timer=setTimeout(()=>fallback(el),6500);
    function start(){
      root.classList.add('visiting');paper.inert=true;
-     return openCut()
+     return turnPaper(false)
    }
    el.opening=el.ready?start():new Promise(resolve=>{
      // Keep the index usable on a slow first connection. Give the tip
@@ -1278,12 +1282,13 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
      if(['','contact','work','about','product'].includes(view))history.replaceState({fromPaper:true},'','#'+(view||'room'));
      return
    }
-   if(e.data==='room:exit'&&entered){
+   if(e.data==='room:exit'&&entered&&!hiding){
      const back=history.state?.fromPaper;
      exit();if(back)history.back();
      return
    }
    if(e.data!=='room:ready'||entered||hiding||frame.ready)return;
+   if(!frame.requested)prepareCut();
    frame.ready=true;frame.begin?.();reveal(frame)
  });
  // A direct /room visit has no parent index. Its temporary overlay
@@ -1293,12 +1298,12 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    const stage=shell.ownerDocument.getElementById('stage');
    const root=document.documentElement;
    root.classList.add('visiting','returning','over-room');
-   paper.inert=true;door.setAttribute('aria-busy','true');
+   paper.inert=true;
    Promise.all([document.fonts.ready,icon.decode().catch(()=>{})]).then(async()=>{
 
      shell.style.opacity='1';
      stage.ownerDocument.body.classList.add('under-paper');
-     await returnToPaper(stage);
+     await turnPaper(true);
      root.classList.remove('visiting','returning','over-room');
      door.removeAttribute('aria-busy');
    }).finally(()=>parent.postMessage('paper:returned',location.origin));

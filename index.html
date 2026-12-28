@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="revision" content="3879943e1c42">
+  <meta name="revision" content="32afede56f53">
   <meta charset="utf-8">
   <script>
   (function(){
@@ -280,30 +280,26 @@ main{--offset:calc(0px - var(--bio-height,0px))}
 main.reading{--offset:0px}
 main>section,main header:after{translate:0 var(--offset)}
 @media(prefers-reduced-motion:no-preference){
- #bio-toggle svg{transition:color .26s}
+ #bio-toggle svg{transition:color .32s}
  #bio-toggle .up,#bio-toggle[aria-expanded=true] .down{
-   transition:transform .19s cubic-bezier(.45,0,.68,.4),opacity .15s ease-in
+   transition:transform .295s cubic-bezier(.4,.04,.55,1),opacity .24s ease-in-out
  }
  #bio-toggle .down,#bio-toggle[aria-expanded=true] .up{
-   transition:transform .36s cubic-bezier(.18,.8,.2,1) .075s,opacity .22s ease-out .09s
+   transition:transform .51s cubic-bezier(.28,.08,.18,1) .09s,opacity .35s ease-in-out .1s
  }
- main.bio-ready>section,main.bio-ready header:after,main.bio-ready .registration i:nth-child(n+3){
-   transition:translate .39s cubic-bezier(.44,0,.2,1) .075s
+ /* One curve for the divider, every section, and the unfolding lines. */
+ main.bio-ready{--travel:.62s cubic-bezier(.4,.02,.25,1)}
+ main.bio-ready.reading{--travel:.8s cubic-bezier(.32,.06,.18,1)}
+ main.bio-ready>section,main.bio-ready header:after,main.bio-ready .registration i:nth-child(n+3){transition:translate var(--travel)}
+ #bio{overflow:hidden;overflow:clip}
+ #bio[aria-hidden=true]{transition:visibility 0s .62s}
+ .intro .line{display:block}
+ #bio[aria-hidden=true] .line{
+   opacity:0;translate:0 var(--lead);
+   transition:translate var(--travel),opacity .26s cubic-bezier(.4,0,.64,1) var(--out)
  }
- main.bio-ready.reading>section,main.bio-ready.reading header:after,main.bio-ready.reading .registration i:nth-child(n+3){
-   transition:translate .54s cubic-bezier(.22,.74,.19,1)
- }
- #bio[aria-hidden=true]{transition:visibility 0s .34s}
- .intro .line{display:block;overflow:hidden;overflow:clip}
- .intro .line>span{display:block}
- #bio[aria-hidden=true] .line>span{
-   opacity:0;transform:translateY(-72%);
-   transition:opacity .17s ease-in,transform .245s cubic-bezier(.48,0,.66,.4);
-   transition-delay:var(--out)
- }
- #bio[aria-hidden=false] .line>span{
-   transition:opacity .32s cubic-bezier(.32,0,.32,1),transform .46s cubic-bezier(.18,.82,.19,1);
-   transition-delay:var(--in)
+ #bio[aria-hidden=false] .line{
+   transition:translate var(--travel),opacity .44s cubic-bezier(.29,.04,.26,1) var(--in)
  }
 }
 .monogram{width:3.55rem;height:auto}
@@ -396,7 +392,7 @@ h2,h3,.detail,.end,#bio-toggle svg{color:var(--secondary)}
    font-size:min(8.3vw,2.44rem);font-size:min(9.35cqi,2.44rem);
    padding-block:.35em .18em;
    /* Keep incoming marks out of the neighbouring labels on narrow screens. */
-   clip-path:inset(-.1em)
+   clip-path:inset(-.34em -.42em)
  }
 }
 @media(forced-colors:active){
@@ -904,6 +900,7 @@ html.returning.over-room{background:transparent}
    const height=bio.getBoundingClientRect().height;
    sheet.style.setProperty('--bio-height',height+'px');
    if(reduce.matches)return;
+   const gap=parseFloat(getComputedStyle(intro).paddingTop);
    const range=document.createRange(),lines=[];
    let last;
    for(const word of copy.matchAll(/\S+/g)){
@@ -914,12 +911,13 @@ html.returning.over-room{background:transparent}
      last=top
    }
    const pieces=lines.map((start,i)=>{
-     const line=document.createElement('span'),ink=document.createElement('span');
+     const line=document.createElement('span'),aboveLast=lines.length-1-i;
      line.className='line';
-     line.style.setProperty('--in',58+Math.min(i,4)*51+'ms');
-     line.style.setProperty('--out',Math.min(lines.length-1-i,4)*22+'ms');
-     ink.textContent=copy.slice(start,lines[i+1]);
-     line.append(ink);
+     // Anchor the first line just below the title, even on short screens.
+     line.style.setProperty('--lead','calc(-'+gap+'px - '+i*52+'%)');
+     line.style.setProperty('--in',136+Math.min(i,4)*94+'ms');
+     line.style.setProperty('--out',Math.min(aboveLast,4)*28+'ms');
+     line.textContent=copy.slice(start,lines[i+1]);
      return line
    });
    intro.replaceChildren(...pieces)
@@ -956,7 +954,7 @@ html.returning.over-room{background:transparent}
    part.addEventListener('pointerleave',e=>{
      if(e.pointerType!=='mouse')return;
      hovering=false;clearTimeout(timer);
-     if(open)timer=setTimeout(close,85)
+     if(open)timer=setTimeout(close,135)
    })
  }
  toggle.addEventListener('click',e=>{
@@ -1029,7 +1027,7 @@ html.returning.over-room{background:transparent}
  const toggle=row.nextElementSibling,reduce=matchMedia('(prefers-reduced-motion:reduce)');
  const compact=matchMedia('(max-width:42.5rem),(max-height:30rem) and (pointer:coarse) and (max-width:60rem)');
  let slots,queue,column,paused=false,visible=true,timer,animations=[];
- const timing={duration:610,easing:'cubic-bezier(.42,0,.22,1)'};
+ const timing={duration:760,easing:'cubic-bezier(.38,.05,.27,1)'};
  let offsets=[];
  function arrange(animate=false){
    // The artwork widths are in em. Express each gap as a fraction of
@@ -1065,21 +1063,32 @@ html.returning.over-room{background:transparent}
    row.setAttribute('data-ready','');
    arrange();sync()
  }
+ // The two prints occupy adjacent faces on the same horizontal axle.
+ // Fade near grazing angles, before perspective exposes the reverse.
+ function turn(outgoing,incoming,shift){
+   const fade=[1,.996,.974,.914,.82,.68,.48,.23,.052,0,0];
+   function face(next){
+     return fade.map((alpha,i)=>{
+       const t=i/(fade.length-1)-(next?1:0);
+       return {
+         opacity:next?fade[fade.length-1-i]:alpha,
+         transform:'translateX('+shift*t+'em) perspective(3.65em) translateZ(-.67em) rotateX('+90*t+'deg) translateZ(.67em)'
+       }
+     })
+   }
+   animations.push(outgoing.animate(face(false),timing),incoming.animate(face(true),timing))
+ }
  function swap(){
    const outgoing=slots[column],incoming=queue.shift();
+   const centre=mark=>offsets[column]+parseFloat(mark.style.width)/2;
+   const from=centre(outgoing);
    const animate=!reduce.matches&&!!outgoing.animate;
    animations=[];
    outgoing.removeAttribute('data-shown');
    incoming.setAttribute('data-shown','');
    slots[column]=incoming;
    arrange(animate);
-   if(animate){
-     const frames=(start,alpha)=>[0,.4,.68,1].map((offset,i)=>({
-       offset,opacity:alpha[i],transform:'translateY('+(start-offset)+'em)'
-     }));
-     animations.push(outgoing.animate(frames(0,[1,.32,.06,0]),timing),
-                     incoming.animate(frames(1,[0,.17,.61,1]),timing))
-   }
+   if(animate)turn(outgoing,incoming,centre(incoming)-from);
    queue.push(outgoing);
    column=(column+1)%slots.length
  }
@@ -1352,7 +1361,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    if(frame)return frame;
    const el=frame=document.createElement('iframe');
    el.id='visit';el.title='Akhtar Widodo · Room';el.inert=true;
-   el.src=door.href+'?from=paper&v=3879943e1c42';
+   el.src=door.href+'?from=paper&v=32afede56f53';
    el.onerror=()=>fallback(el);
    document.body.append(el);
    return el

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="revision" content="7183cfc0f4b4">
+  <meta name="revision" content="d96e0c123541">
   <meta charset="utf-8">
   <script>
   (function(){
@@ -254,19 +254,18 @@ a,button,#visit,a:focus,button:focus{outline:none;-webkit-tap-highlight-color:tr
 ul{list-style:none}
 h1{font-weight:610;font-size:1.52rem;line-height:1.18;letter-spacing:-.046em}
 strong,h3{font-weight:420;color:var(--ink);letter-spacing:-.023em}
-h1,.intro,.row strong{filter:url(#ink-press)}
+h1,.row strong{filter:url(#ink-press)}
 header{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:.45rem}
+#bio-toggle,.intro{color:var(--muted);font:inherit;letter-spacing:inherit}
 #bio-toggle{
  display:flex;align-items:center;gap:.31rem;position:relative;width:max-content;
- color:var(--muted);font:inherit;letter-spacing:inherit;background:none;
- border:0;padding:0;margin:.25rem 0 0;cursor:pointer;touch-action:manipulation;
- transition:color .22s ease
+ background:none;
+ border:0;padding:0;margin:.25rem 0 0;cursor:pointer;touch-action:manipulation
 }
 #bio-toggle:before{content:"";position:absolute;inset:-.52rem -.65rem}
 /* Two strokes pass through the same narrow opening in the baseline. */
 #bio-toggle svg{width:1rem;height:1rem;flex:none;overflow:hidden;color:#888883}
-#bio-toggle:is(:hover,:focus-visible,[aria-expanded=true]){color:var(--ink)}
-#bio-toggle[aria-expanded=true] svg{color:currentColor}
+#bio-toggle:is(:hover,:focus-visible,[aria-expanded=true]) svg{color:var(--ink)}
 .keys #bio-toggle:focus-visible:after{left:-.6rem;bottom:50%;transform:translate(-50%,50%)}
 #bio-toggle path{transform-origin:8px 8px}
 #bio-toggle .up{opacity:0;transform:translateY(-8px) scale(.62,.48)}
@@ -292,9 +291,8 @@ main:not(.reading)>section,main:not(.reading) header:after{translate:0 var(--res
    transition:translate .54s cubic-bezier(.22,.74,.19,1)
  }
  #bio[aria-hidden=true]{transition:visibility 0s .34s}
- .intro.lined{filter:none}
  .intro .line{display:block;overflow:hidden;overflow:clip}
- .intro .line>span{display:block;filter:url(#ink-press)}
+ .intro .line>span{display:block}
  #bio[aria-hidden=true] .line>span{
    opacity:0;transform:translateY(-72%);
    transition:opacity .17s ease-in,transform .245s cubic-bezier(.48,0,.66,.4);
@@ -305,11 +303,8 @@ main:not(.reading)>section,main:not(.reading) header:after{translate:0 var(--res
    transition-delay:var(--in)
  }
 }
-@media(prefers-reduced-motion:reduce){
- #bio-toggle{transition:none}
-}
 .monogram{width:3.55rem;height:auto}
-.intro{padding-top:clamp(.8rem,1.9svh,1.2rem);font-size:1rem;letter-spacing:-.023em;text-wrap:balance}
+.intro{padding-top:clamp(.8rem,1.9svh,1.2rem);text-wrap:balance}
 header:after{content:"";grid-column:1/-1;height:5px;margin-top:calc(var(--gap) * .62);background:var(--pin) left center/5px 5px repeat-x;opacity:.62}
 /* Align each heading with the first baseline of its list. */
 section{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);align-items:start;margin-top:var(--gap)}
@@ -367,7 +362,7 @@ section[aria-labelledby="clients"]{align-items:center}
 }
 @media(forced-colors:active){
  .employer svg{fill:CanvasText}
- h1,.intro,.row strong{filter:none}
+ h1,.row strong{filter:none}
  .games .action:before,.education .visit:before{border-color:CanvasText}
 }
 .short{display:none}
@@ -455,9 +450,8 @@ section[aria-labelledby="clients"]{align-items:center}
  .registration{inset:-1.25rem -1.14rem}
  main{font-size:.94rem}
  h1{font-size:1.38rem}
- #bio-toggle{font-size:.91rem}
+ #bio-toggle,.intro{font-size:.91rem}
  .monogram{width:2.98rem}
- .intro{font-size:.99rem}
  section,header+section{display:block;margin-top:var(--gap)}
  h2{font-size:.82rem;letter-spacing:-.006em;min-height:0;margin-bottom:.34rem;gap:.72rem}
  .end{font-size:.81rem}
@@ -566,21 +560,19 @@ main>section:last-of-type{flex:none}
  body{padding-block:.79rem}
  main{min-height:calc(100svh - 1.6rem);font-size:.85rem}
  h1{font-size:1.25rem}
- h2,#bio-toggle,.detail,.role,.end{font-size:.78rem}
+ h2,#bio-toggle,.intro,.detail,.role,.end{font-size:.78rem}
  .registration{display:none}
  .experience .row{min-height:2.35rem}
  .experience .role{line-height:1.15}
  .education{--row:1.5rem}
  section[aria-labelledby=independent]{--row:1.69rem}
  .games h3{min-height:1.45rem}
- .intro{font-size:.87rem}
 }
 @media(max-width:42.5rem) and (max-height:700px){
- .intro{font-size:.89rem;line-height:1.3;padding-top:.56rem}
+ .intro{line-height:1.3;padding-top:.56rem}
  h2{line-height:1.25}
 }
 @media(max-width:42.5rem) and (max-height:610px){
- .intro{font-size:.82rem}
  main>section{padding-top:.32rem}
  .experience .end{line-height:1.2rem}
  .experience .row{min-height:2.22rem}
@@ -645,7 +637,7 @@ html.returning.over-room{background:transparent}
  }
  main{min-height:calc(100svh - var(--top) - var(--bottom) - 1px)}
  .registration{inset-block:-.78rem -.58rem}
- .intro{font-size:.88rem;line-height:1.32;text-wrap:pretty}
+ .intro{line-height:1.32;text-wrap:pretty}
  header{flex-grow:.8}
  h2{margin-bottom:.19rem;line-height:1.29}
  .experience .row{padding-block:0;min-height:clamp(2.58rem,5.85svh,3.1rem)}
@@ -663,7 +655,7 @@ html.returning.over-room{background:transparent}
  h2{margin-bottom:.02rem;line-height:1.22}
  .experience .row{min-height:2.31rem}
  .experience .role,.experience .employer{line-height:1.16}
- .intro{font-size:.82rem;line-height:1.23}
+ .intro{line-height:1.23}
  .education{--row:1.48rem}
  section[aria-labelledby=independent]{--row:1.62rem}
  .games h3{min-height:1.45rem}
@@ -895,7 +887,6 @@ html.returning.over-room{background:transparent}
  // Measure the browser's actual line breaks, including text-wrap:balance.
  // Only rebuild on a change of measure or font, never on hover or per frame.
  function typeset(){
-   intro.classList.remove('lined');
    intro.textContent=copy;
    const height=bio.getBoundingClientRect().height;
    sheet.style.setProperty('--rest',-height+'px');
@@ -918,7 +909,6 @@ html.returning.over-room{background:transparent}
      line.append(ink);
      return line
    });
-   intro.classList.add('lined');
    intro.replaceChildren(...pieces)
  }
  typeset();
@@ -1297,7 +1287,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    if(frame)return frame;
    const el=frame=document.createElement('iframe');
    el.id='visit';el.title='Akhtar Widodo · Room';el.inert=true;
-   el.src=door.href+'?from=paper&v=7183cfc0f4b4';
+   el.src=door.href+'?from=paper&v=d96e0c123541';
    el.onerror=()=>fallback(el);
    document.body.append(el);
    return el

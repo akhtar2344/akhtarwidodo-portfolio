@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="revision" content="d96e0c123541">
+  <meta name="revision" content="1188565e97cf">
   <meta charset="utf-8">
   <script>
   (function(){
@@ -264,8 +264,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap
 }
 #bio-toggle:before{content:"";position:absolute;inset:-.52rem -.65rem}
 /* Two strokes pass through the same narrow opening in the baseline. */
-#bio-toggle svg{width:1rem;height:1rem;flex:none;overflow:hidden;color:#888883}
-#bio-toggle:is(:hover,:focus-visible,[aria-expanded=true]) svg{color:var(--ink)}
+#bio-toggle svg{width:1rem;height:1rem;flex:none;overflow:hidden}
 .keys #bio-toggle:focus-visible:after{left:-.6rem;bottom:50%;transform:translate(-50%,50%)}
 #bio-toggle path{transform-origin:8px 8px}
 #bio-toggle .up{opacity:0;transform:translateY(-8px) scale(.62,.48)}
@@ -315,9 +314,10 @@ section[aria-labelledby="clients"]{align-items:center}
 .entry{display:flex;align-items:baseline;flex-wrap:wrap;min-width:0;column-gap:.28em}
 .entry strong{white-space:nowrap}
 .detail{color:var(--muted)}
-.end{color:#b8b8b4;transition:color .24s}
-.row:is(:hover,:focus-within) .end{color:#767670}
-@media(prefers-contrast:more){.end{color:var(--muted)}}
+#bio-toggle svg,.end{color:#b8b8b4}
+.end{transition:color .24s}
+#bio-toggle:is(:hover,:focus-visible) svg,.row:is(:hover,:focus-within) .end{color:#767670}
+@media(prefers-contrast:more){#bio-toggle svg,.end{color:var(--muted)}}
 .end{margin-left:auto;flex:none;white-space:nowrap;font-size:.89rem;letter-spacing:-.014em;font-variant-numeric:tabular-nums}
 .experience .entry{align-items:center}
 .employer{display:inline-flex;align-items:center}
@@ -374,7 +374,9 @@ section[aria-labelledby="clients"]{align-items:center}
 }
 .client-marks li{max-width:94%}
 .client-marks svg{display:block;overflow:visible;width:100%;height:auto}
-.client-marks[data-ready] li{grid-row:1;grid-column:var(--slot,1);opacity:0;pointer-events:none}
+/* Keep the row as tall as the tallest client, even when it is in reserve. */
+.client-marks[data-ready]{grid-template-columns:minmax(0,1fr);justify-items:start}
+.client-marks[data-ready] li{grid-area:1/1;position:relative;opacity:0;pointer-events:none}
 .client-marks[data-ready] li[data-shown]{opacity:1}
 .client-toggle{display:none}
 .client-marks[data-ready]+.client-toggle{
@@ -384,7 +386,7 @@ section[aria-labelledby="clients"]{align-items:center}
 .keys .client-toggle:focus-visible:after{bottom:-3px}
 @media(max-width:42.5rem),(max-height:30rem) and (pointer:coarse) and (max-width:60rem){
  .client-marks{
-   grid-template-columns:repeat(3,minmax(0,1fr));max-width:26rem;margin-inline:auto;
+   grid-template-columns:repeat(3,minmax(0,1fr));
    font-size:min(8.3vw,2.44rem);font-size:min(9.35cqi,2.44rem);
    padding-block:.35em .18em
  }
@@ -825,8 +827,8 @@ html.returning.over-room{background:transparent}
     <h2 id="clients">Clients</h2>
     <div class="client-window">
       <ul class="client-marks" role="list">
-        <li style="width:1.235em">
-          <svg role="img" aria-label="ISSI Interlab" viewBox="3.8 19 100.4 100.5">
+        <li style="width:1.12em">
+          <svg role="img" aria-label="ISSI Interlab" viewBox="8.5 19 91 100.5">
             <g transform="translate(15 19) scale(.71) translate(-40 -40)">
               <image href="data:image/png;base64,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" width="189" height="188" filter="url(#client-press)"/>
             </g>
@@ -1005,44 +1007,66 @@ html.returning.over-room{background:transparent}
 })();
 </script>
 <script>
-// The two marks share a fixed column and travel up together.
+// Anchor the outer edges to the text measure. Only the spaces between
+// the visible marks share the spare width. All artwork keeps its aspect ratio.
 (()=>{
  const row=document.querySelector('.client-marks'),marks=[...row.children];
  const toggle=row.nextElementSibling,reduce=matchMedia('(prefers-reduced-motion:reduce)');
  const compact=matchMedia('(max-width:42.5rem),(max-height:30rem) and (pointer:coarse) and (max-width:60rem)');
  let slots,queue,column,paused=false,visible=true,timer,animations=[];
+ const timing={duration:610,easing:'cubic-bezier(.42,0,.22,1)'};
+ let offsets=[];
+ function arrange(animate=false){
+   // The artwork widths are in em. Express each gap as a fraction of
+   // the row minus its share of the ink, so resizing needs no DOM reads.
+   const widths=slots.map(mark=>parseFloat(mark.style.width));
+   const total=widths.reduce((sum,w)=>sum+w,0);
+   let before=0;
+   slots.forEach((mark,i)=>{
+     const share=i/(slots.length-1),offset=before-share*total;
+     const shift=offsets[i]-offset;
+     mark.style.left='calc('+share*100+'% + '+offset+'em)';
+     if(animate&&i!==column&&Math.abs(shift)>.001){
+       animations.push(mark.animate([
+         {transform:'translateX('+shift+'em)'},{transform:'translateX(0)'}
+       ],timing))
+     }
+     offsets[i]=offset;
+     before+=widths[i]
+   })
+ }
  function layout(){
    animations.forEach(a=>a.cancel());
    column=0;
-   slots=marks.slice(0,compact.matches?3:4);
-   queue=marks.slice(slots.length);
-   slots.forEach((mark,i)=>{
-     mark.style.setProperty('--slot',i+1);
-     mark.setAttribute('data-shown','');
-   });
-   queue.forEach(mark=>{
-     mark.style.setProperty('--slot',1);
-     mark.removeAttribute('data-shown');
+   // Neighbouring widths in the rotation minimise adjustments to the gaps.
+   const order=compact.matches?[0,1,2,4,3]:[0,2,3,1,4];
+   const ordered=order.map(i=>marks[i]);
+   slots=ordered.slice(0,compact.matches?3:4);
+   queue=ordered.slice(slots.length);
+   marks.forEach(mark=>{
+     mark.toggleAttribute('data-shown',slots.includes(mark));
+     mark.style.left=''
    });
    row.setAttribute('data-ready','');
-   sync();
+   arrange();sync()
  }
  function swap(){
    const outgoing=slots[column],incoming=queue.shift();
+   const animate=!reduce.matches&&!!outgoing.animate;
+   animations=[];
    outgoing.removeAttribute('data-shown');
-   incoming.style.setProperty('--slot',column+1);
    incoming.setAttribute('data-shown','');
-   if(!reduce.matches&&outgoing.animate){
-     const timing={duration:560,easing:'cubic-bezier(.42,0,.22,1)'};
+   slots[column]=incoming;
+   arrange(animate);
+   if(animate){
      const frames=(start,alpha)=>[0,.4,.68,1].map((offset,i)=>({
        offset,opacity:alpha[i],transform:'translateY('+(start-offset)+'em)'
      }));
-     animations=[outgoing.animate(frames(0,[1,.32,.06,0]),timing),
-                 incoming.animate(frames(1,[0,.17,.61,1]),timing)];
+     animations.push(outgoing.animate(frames(0,[1,.32,.06,0]),timing),
+                     incoming.animate(frames(1,[0,.17,.61,1]),timing))
    }
    queue.push(outgoing);
-   slots[column]=incoming;
-   column=(column+1)%slots.length;
+   column=(column+1)%slots.length
  }
  function sync(){
    clearInterval(timer);
@@ -1095,8 +1119,29 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
 // A critically damped hinge comes to rest without bouncing or an idle loop.
 (()=>{
  const door=document.getElementById('door'),tip=door.querySelector('.tip');
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'),sheet=door.closest('main');
  let over=false,down=false,goal=0,position=0,velocity=0,last=0,frame=null;
+ let hint=false,release=false,hintTimer,visited=false;
+ // Leave a quiet beat after the page settles. The fold uses the same
+ // spring as hover so the pointer can take over mid-peel without a jump.
+ function schedule(delay=8000){
+   clearTimeout(hintTimer);
+   if(visited||reduced.matches||document.hidden||sheet.inert)return;
+   hintTimer=setTimeout(()=>{
+     if(over||down||sheet.classList.contains('reading')||door.hasAttribute('aria-busy')){
+       schedule();return
+     }
+     hint=true;update();
+     hintTimer=setTimeout(()=>{
+       hint=false;release=true;update();schedule(8000-520)
+     },520)
+   },delay)
+ }
+ function resetHint(){
+   hint=release=false;
+   if(sheet.inert)visited=true;
+   schedule();update()
+ }
  function paint(){
    const angle=31+42*position,skew=7+12*position;
    tip.style.transform='perspective(75px) rotateY('+angle+'deg) skewY('+skew+'deg)';
@@ -1104,18 +1149,20 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
  function tick(now){
    const dt=Math.max(0,(now-last)/1000);
    last=Math.max(last,now);
-   const rate=goal===0?13.8:goal===1?21:16;
+   const rate=hint?10.4:release?9.8:goal===0?13.8:goal===1?21:16;
    const distance=position-goal, slope=velocity+rate*distance;
    const decay=Math.exp(-rate*dt);
    position=goal+(distance+slope*dt)*decay;
    velocity=(velocity-rate*slope*dt)*decay;
    if(Math.abs(position-goal)<.001&&Math.abs(velocity)<.02){
-     position=goal;velocity=0;frame=null;
+     position=goal;velocity=0;frame=null;release=false;
    }else frame=requestAnimationFrame(tick);
    paint();
  }
  function update(){
-   goal=down||door.hasAttribute('aria-busy')?1:over ? .83 : 0;
+   const pressed=down||door.hasAttribute('aria-busy');
+   if(pressed||over)hint=release=false;
+   goal=pressed?1:over ? .83 : hint ? .80 : 0;
    if(reduced.matches){
      if(frame!==null)cancelAnimationFrame(frame);
      frame=null;position=velocity=0;paint();
@@ -1131,7 +1178,10 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
  door.addEventListener('pointerdown',e=>{if(e.button===0){down=true;update()}});
  door.addEventListener('pointerup',()=>{down=false;update()});
  window.addEventListener('blur',clear);
- reduced.addEventListener('change',update);
+ reduced.addEventListener('change',resetHint);
+ document.addEventListener('visibilitychange',resetHint);
+ new MutationObserver(resetHint).observe(sheet,{attributes:true,attributeFilter:['inert']});
+ if(window.frameElement?.id!=='return-paper')schedule(2850);
  const root=document.documentElement;
  if(root.classList.contains('printing')){
    // Start flush and let the existing hinge take over, including early hover.
@@ -1287,7 +1337,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    if(frame)return frame;
    const el=frame=document.createElement('iframe');
    el.id='visit';el.title='Akhtar Widodo · Room';el.inert=true;
-   el.src=door.href+'?from=paper&v=d96e0c123541';
+   el.src=door.href+'?from=paper&v=1188565e97cf';
    el.onerror=()=>fallback(el);
    document.body.append(el);
    return el

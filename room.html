@@ -9,7 +9,7 @@
 <link rel="icon" href="/aw-favicon.svg?v=ebd352b7f305" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/aw-apple-touch-icon.png?v=ebd352b7f305" sizes="180x180">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta name="revision" content="34f831194075">
+<meta name="revision" content="7538cffb5dcd">
 <meta name="theme-color" content="#0d0914">
 <link rel="preload" as="image" href="p-portrait.webp?v=ebd352b7f305" media="(max-aspect-ratio:74/100)" fetchpriority="high">
 <link rel="preload" as="image" href="p-interior.webp?v=ebd352b7f305" fetchpriority="high">
@@ -330,13 +330,19 @@ body:not([data-view=""]):not([data-view="contact"]) #motes i{animation-play-stat
   #overscan:after{top:1104px;background-position:center bottom}
   #room:after{content:"";position:absolute;inset:-386px 0;pointer-events:none;
     background:linear-gradient(to bottom,var(--ink) 4px,transparent 99px,transparent calc(100% - 99px),var(--ink) calc(100% - 4px))}
-  [data-view=""] .shade.t{height:calc(12cqh + env(safe-area-inset-top,0px));opacity:.81}
-  [data-view=""] .shade.b{height:min(var(--foot),calc(13cqh + env(safe-area-inset-bottom,0px)));opacity:.82}
-}
-@media(max-aspect-ratio:74/100){
+  /* Fade the ceiling and floor to the exact browser tint at the outer
+     pixels. Keep the existing light levels further into the room. */
+  [data-view=""] .shade.t{
+    height:calc(12cqh + env(safe-area-inset-top,0px));opacity:1;
+    background:linear-gradient(var(--ink),#0d0914c9 9%,#0d091497 20%,#0d09145f 48%,transparent)
+  }
+  [data-view=""] .shade.b{
+    height:min(var(--foot,13cqh),calc(13cqh + env(safe-area-inset-bottom,0px)));opacity:1;
+    background:linear-gradient(to top,var(--ink),#0d0914cc 11%,#0d0914aa 22%,#0d091487 33%,
+      #0d091451 50%,#0d091424 67%,#0d091408 83%,transparent)
+  }
   #stage header{mix-blend-mode:normal}
   #stage header button{filter:drop-shadow(0 1px 3px #08050bc9)}
-  [data-view=""] .shade.t{background:linear-gradient(#0d0914e3,#0d091475 48%,transparent)}
 }
 /* The doors and cabin stay registered to the original room. */
 #hall .bay{width:100%;height:100%}
@@ -1858,6 +1864,7 @@ function toPaper(){
     removeEventListener('pageshow',restore);
     overlay.remove();stage.inert=false;stage.style.transform='';
     document.body.classList.remove('under-paper')
+    document.querySelector('meta[name="theme-color"]').content='#0d0914'
   }
   function restore(e){if(e.persisted)cleanup()}
   function land(){

@@ -9,7 +9,7 @@
 <link rel="icon" href="/aw-favicon.svg?v=ebd352b7f305" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/aw-apple-touch-icon.png?v=ebd352b7f305" sizes="180x180">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta name="revision" content="7538cffb5dcd">
+<meta name="revision" content="3879943e1c42">
 <meta name="theme-color" content="#0d0914">
 <link rel="preload" as="image" href="p-portrait.webp?v=ebd352b7f305" media="(max-aspect-ratio:74/100)" fetchpriority="high">
 <link rel="preload" as="image" href="p-interior.webp?v=ebd352b7f305" fetchpriority="high">
@@ -225,7 +225,12 @@ body.sheet #world{transition:opacity .36s ease}
 #sheet.sl,.sheet #sheet.sl{background:none;transition:none;opacity:1}
 .sheet #product-light,.turning #product-light,.turning #sheet.sl{visibility:visible}
 .turning #sheet.sl{pointer-events:none;overflow:hidden}
-.turning #grid li{transition:none}
+.turning #grid li,.turning #grid .disc{transition:none}
+.turning #grid .record{overflow:visible}
+#platter-mat{
+ position:absolute;transform:translate(-50%,-50%);pointer-events:none;opacity:0;
+ background:radial-gradient(ellipse closest-side,#c3b6a1 0 2%,#1d1a24 4%,#272530 53%,transparent)
+}
 .turning header{opacity:0;pointer-events:none}
 .turning header button,.turning #gl{pointer-events:none}
 #sheet.sl #tabs{opacity:1;transition:none}
@@ -1535,7 +1540,7 @@ function carMove(samples,play){
 // Coordinate in the original 1920 × 1200 projection on the stone desk.
 const platter={x:587,y:765,width:124};
 const catalogue=$('#sheet');
-const roomLight=u=>ease(seg(u,.19,.84));
+const roomLight=u=>ease(seg(u,.19,.75));
 function settleCatalogue(){
   if(trip.m!=='product'||trip.u!==trip.to)return;
   if(trip.to&&mode==='product')sheetShow('product');
@@ -1561,37 +1566,65 @@ function productMove(samples,play){
     return {el,cx:b.left+b.width/2,cy:b.top+b.height/2,width:b.width,
             visible:b.bottom>0&&b.top<vh}
   });
-  // The last jacket is the top of the stack. On phones pick the
-  // uppermost visible sleeve, even after scrolling down the catalogue.
+  // The uppermost visible record on a phone travels back to the deck
+  // even after the list has been filtered, sorted or scrolled.
   const visibleRows=jackets.filter(row=>row.visible);
   const lead=small()?visibleRows[0]:visibleRows[visibleRows.length-1];
   const frames=fn=>samples.map(({u,x,y,s})=>fn(u,x+platter.x*s,y+platter.y*s,s));
   play($('#product-light'),frames(u=>({opacity:roomLight(u)})));
+  if(lead&&!grid.hidden)play(mat,frames(u=>({opacity:ease(seg(u,.12,.23))})));
   play($('#shH'),frames(u=>{
-    const k=ease(seg(u,.59,.98));
+    const k=ease(seg(u,.56,.93));
     return {opacity:k,transform:'translateY('+(1-k)*16+'px)'}
   }));
   for(const [i,row] of jackets.entries()){
     const {el,cx,cy,width,visible}=row;
     if(!visible||!width)continue;
     const order=i/Math.max(1,jackets.length-1);
-    if(grid.hidden||(small()&&row!==lead)){
-      // Below the fold, keep the list's scroll position on the return trip.
+    if(grid.hidden){
       play(el,frames(u=>{
         const k=ease(seg(u,.48+order*.16,.94+order*.06));
         return {opacity:k,transform:'translateY('+(1-k)*44+'px)'}
       }));
       continue
     }
-    play(el,frames((u,x,y,s)=>{
-      const lift=ease(seg(u,.24,.87)),spread=ease(seg(u,.39,.99));
-      const size=lerp(platter.width*s/width,1,lift);
-      const dx=(x-cx)*(1-spread),dy=(y-cy)*(1-lift);
+    if(small()&&row!==lead){
+      // Keep the next album below the moving sleeve, even on tall phones.
+      const travel=vh-lead.cy+lead.width*.59;
+      play(el,frames(u=>{
+        const rise=ease(seg(u,.625,.97));
+        return {transform:'translate3d(0,'+travel*(1-rise)+'px,0)'}
+      }));
+      continue
+    }
+
+    // Only the vinyl occupies the platter. Project its actual diameter
+    // (the record is inset inside the square) and lift it clear of the desk.
+    const disc=el.querySelector('.disc');
+    const diameter=disc.getBoundingClientRect().width;
+    const stagger=small()?0:order*.045;
+    play(disc,frames((u,x,y,s)=>{
+      const lift=ease(seg(u,.21,.67)),spread=ease(seg(u,.30,.70));
+      const size=lerp(platter.width*s/diameter,1,lift);
+      const insert=ease(seg(u,.74+stagger,1)),light=ease(seg(u,.19,.62));
+      const dx=(x-cx)*(1-spread)+width*.105*spread*(1-insert);
+      const dy=(y-cy)*(1-lift)-width*.06*lift*(1-insert);
       return {
-        opacity:row===lead?ease(seg(u,.19,.39)):ease(seg(u,.31,.50)),
-        transform:'translate3d('+dx+'px,'+dy+'px,0) perspective(1100px) scale('+size+') rotateX('+(1-lift)*79+'deg)'
+        opacity:row===lead?ease(seg(u,.105,.215)):ease(seg(u,.34,.51)),
+        filter:'brightness('+lerp(.33,1,light)+') saturate('+lerp(.22,1,light)+')',
+        transform:'translate3d('+dx+'px,'+dy+'px,0) perspective(1100px) scale('+size+') rotateX('+(1-lift)*79+'deg) rotateZ('+(-26*(1-insert))+'deg)'
       }
-    }))
+    }));
+    // A separate sleeve rises in front of the round record. Its lettering
+    // is printed on it, so the cover and type must move in lockstep.
+    const sleeve=frames(u=>{
+      const rise=ease(seg(u,.60+stagger,.94+stagger));
+      const slide=ease(seg(u,.75+stagger,1));
+      const dx=-width*.09*(1-slide),dy=(vh-cy+width*.59)*(1-rise);
+      return {transform:'translate3d('+dx+'px,'+dy+'px,0)'}
+    });
+    play(el.querySelector('.cov'),sleeve);
+    play(el.querySelector('.nm'),sleeve)
   }
 }
 // Avoid hover on an album that moves underneath a parked mouse during entry.
@@ -1700,7 +1733,7 @@ function eye(m){
 /* the browser's own bars take the colour the picture fades into */
 for(const c of ['#0d0914']){let t=document.querySelector('meta[name=theme-color]');if(!t){t=document.createElement('meta');t.name='theme-color';document.head.append(t)}t.content=c}
 let cam=master,Z=cam;
-const trip={m:'about',u:0,to:0,goal:0,a:0,t:1,next:''},DUR={about:1.12,product:.94,contact:.93,work:1.55};
+const trip={m:'about',u:0,to:0,goal:0,a:0,t:1,next:''},DUR={about:1.12,product:1.12,contact:.93,work:1.55};
 const push=t=>t*t*(4.75-5.5*t+1.75*t*t);
 const lensAt=(a,b,k)=>{
   const s=a[3]*Math.pow(b[3]/a[3],k),w=Math.abs(b[3]-a[3])<.0001?k:(s-a[3])/(b[3]-a[3]);
@@ -1720,7 +1753,7 @@ function contactLens(a,b,u){
   return [...HOME,scale,axis(4,960-rack[0]),axis(5,master[5]-rack[1])]
 }
 function flightProgress(m,t){
-  // The jacket tilt and spread already ease out. Keep the middle of
+  // The lift and spread already ease out. Keep the middle of
   // that move broad and leave no idle beat before hover becomes live.
   if(m==='product')return t*(.5+t*(1.5-t));
   return m==='work'?t:push(t)
@@ -1728,7 +1761,7 @@ function flightProgress(m,t){
 function flightLens(m,a,u){
   if(m==='product'&&vh>vw){
     // On phones the platter begins just outside the crop. Bring it
-    // into frame before the sleeve rises, with the same lens on exit.
+    // into frame before the disc rises, with the same lens on exit.
     const c=lensAt(a,Z,u),dx=(960-platter.x)/K;
     c[4]=lerp(a[4]-dx*a[3],Z[4]-dx*Z[3],u*(2-u))+dx*c[3];
     return c
@@ -2635,7 +2668,12 @@ function shelfFocus(u){
 const [doorX,doorY,doorW,doorH]=[1437.4285714285713,545.5714285714286,262.2857142857143,359.14285714285717];
 installLift();
 
-room.append(air);
+// The bench plate includes a printed centre label. Reveal the bare
+// spindle beneath the vinyl, in the same projected coordinates as the deck.
+const mat=document.createElement('div');
+mat.id='platter-mat';
+Object.assign(mat.style,{left:platter.x+'px',top:platter.y+'px',width:platter.width+'px',height:platter.width*.19+'px'});
+room.append(mat,air);
 const shift=(x,y,k)=>'translate3d('+x+'px,'+y+'px,0) scale('+k+')';
 keycap.onclick=switchChannel;
 let dirty=true,prior=-2,lit=false;

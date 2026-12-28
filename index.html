@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="revision" content="c21e473fb112">
+  <meta name="revision" content="247a455348ed">
   <meta charset="utf-8">
   <script>
   (function(){
@@ -369,17 +369,19 @@ h2,h3,.detail,.end,#bio-toggle svg{color:var(--secondary)}
 }
 .short{display:none}
 /* Leave one mark in reserve on wide screens and two on phones. */
+@property --client-alpha{syntax:"<number>";inherits:false;initial-value:0}
+@property --client-x{syntax:"<length>";inherits:false;initial-value:0px}
 .client-window{position:relative;container-type:inline-size}
 .client-marks{
  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));place-items:center;
  font-size:min(5vw,2rem);font-size:min(6.6cqi,2.125rem);padding-block:.2em
 }
 .client-marks li{max-width:94%}
-.client-marks svg{display:block;overflow:visible;width:100%;height:auto;fill:none;color:var(--ink);shape-rendering:geometricPrecision}
+.client-marks svg{display:block;transform-origin:center;transform-box:border-box;overflow:visible;width:100%;height:auto;fill:none;color:var(--ink);shape-rendering:geometricPrecision}
 /* Keep the row as tall as the tallest client, even when it is in reserve. */
 .client-marks[data-ready]{contain:layout;grid-template-columns:minmax(0,1fr);justify-items:start}
-.client-marks[data-ready] li{grid-area:1/1;position:relative;opacity:0;pointer-events:none}
-.client-marks[data-ready] li[data-shown]{opacity:1}
+.client-marks[data-ready] li{translate:var(--client-x,0px) 0;grid-area:1/1;position:relative;--client-alpha:0;opacity:var(--client-alpha);pointer-events:none}
+.client-marks[data-ready] li[data-shown]{--client-alpha:1}
 .client-toggle{display:none}
 .client-marks[data-ready]+.client-toggle{
  display:block;position:absolute;inset:0;width:100%;height:100%;
@@ -392,7 +394,7 @@ h2,h3,.detail,.end,#bio-toggle svg{color:var(--secondary)}
    font-size:min(8.3vw,2.44rem);font-size:min(9.35cqi,2.44rem);
    padding-block:.35em .18em;
    /* Keep incoming marks out of the neighbouring labels on narrow screens. */
-   clip-path:inset(-.34em -.42em)
+   clip-path:inset(-.34em -.62em)
  }
 }
 /* Each contact owns its label and the full clickable area it reveals. */
@@ -1086,7 +1088,31 @@ html.returning.over-room{background:transparent}
  const toggle=row.nextElementSibling,reduce=matchMedia('(prefers-reduced-motion:reduce)');
  const compact=matchMedia('(max-width:42.5rem),(max-height:30rem) and (pointer:coarse) and (max-width:60rem)');
  let slots,queue,column,paused=false,visible=true,timer,animations=[];
- const timing={duration:456,easing:'cubic-bezier(.43,.045,.54,1)'};
+ const alpha=CSS.registerProperty?'--client-alpha':'opacity';
+ const rotation={duration:456,easing:'cubic-bezier(.43,.045,.54,1)'};
+ // The row keeps moving after the faces turn. Integrating a speed curve
+ // proportional to t²(1-t)⁴ gives zero velocity and acceleration at both
+ // ends, with two thirds of the time spent decelerating.
+ const travel=Array.from({length:97},(_,i)=>{
+   const t=i/96;
+   return (1-(1-t)**5*(1+5*t+15*t*t)).toFixed(7)
+ });
+ const glide={
+   duration:810,
+   easing:CSS.supports('animation-timing-function','linear(0,1)')
+     ? 'linear('+travel.join(',')+')' : 'cubic-bezier(.34,0,.18,1)'
+ };
+ // Set layout once and interpolate only the distance to the target.
+ // No rounding the last few pixels to whole layout positions.
+ function slide(mark,from,to=0){
+   if(Math.abs(from-to)<.001)return;
+   // Interpolate the position as a length to rasterise fine SVG strokes
+   // at their live coordinates, without a soft compositing layer at rest.
+   const positions=[from+'em',to+'em'];
+   const frames=CSS.registerProperty?{'--client-x':positions}
+     :{transform:positions.map(x=>'translateX('+x+')')};
+   animations.push(mark.animate(frames,glide))
+ }
  let offsets=[];
  function arrange(animate=false){
    // The artwork widths are in em. Express each gap as a fraction of
@@ -1097,12 +1123,8 @@ html.returning.over-room{background:transparent}
    slots.forEach((mark,i)=>{
      const share=i/(slots.length-1),offset=before-share*total;
      const shift=offsets[i]-offset;
-     const oldLeft=mark.style.left;
      mark.style.left='calc('+share*100+'% + '+offset+'em)';
-     // Keep neighbouring outlines on the page's own pixel grid throughout.
-     if(animate&&i!==column&&Math.abs(shift)>.001){
-       animations.push(mark.animate({left:[oldLeft,mark.style.left]},timing))
-     }
+     if(animate&&i!==column)slide(mark,shift);
      offsets[i]=offset;
      before+=widths[i]
    })
@@ -1122,15 +1144,17 @@ html.returning.over-room{background:transparent}
    row.setAttribute('data-ready','');
    arrange();sync()
  }
- // The departing print clears the hinge. The new print finishes fading
- // on the flat page, after the perspective transform has been released.
+ // The two faces share an axle. The SVG turns independently of the
+ // horizontal motion of its slot, keeping both centres aligned.
  function turn(outgoing,incoming,shift){
-   const face=t=>'translateX('+shift*t+'em) perspective(3.65em) translateZ(-.67em) rotateX('+90*t+'deg) translateZ(.67em)';
+   slide(outgoing,0,shift);
+   slide(incoming,-shift);
+   const face=t=>'perspective(3.65em) translateZ(-.67em) rotateX('+90*t+'deg) translateZ(.67em)';
    animations.push(
-     outgoing.animate({transform:[face(0),face(1)]},timing),
-     incoming.animate({transform:[face(-1),face(0)]},timing),
-     outgoing.animate({opacity:[1,0]},{duration:350,easing:'cubic-bezier(.38,0,.55,1)'}),
-     incoming.animate({opacity:[0,1]},{delay:120,duration:690,easing:'cubic-bezier(.44,.07,.57,1)',fill:'backwards'})
+     outgoing.firstElementChild.animate({transform:[face(0),face(1)]},rotation),
+     incoming.firstElementChild.animate({transform:[face(-1),face(0)]},rotation),
+     outgoing.animate({[alpha]:[1,0]},{duration:350,easing:'cubic-bezier(.38,0,.55,1)'}),
+     incoming.animate({[alpha]:[0,1]},{delay:120,duration:690,easing:'cubic-bezier(.44,.07,.57,1)',fill:'backwards'})
    )
  }
  function swap(){
@@ -1416,7 +1440,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    if(frame)return frame;
    const el=frame=document.createElement('iframe');
    el.id='visit';el.title='Akhtar Widodo · Room';el.inert=true;
-   el.src=door.href+'?from=paper&v=c21e473fb112';
+   el.src=door.href+'?from=paper&v=247a455348ed';
    el.onerror=()=>fallback(el);
    document.body.append(el);
    return el

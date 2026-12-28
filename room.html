@@ -9,7 +9,7 @@
 <link rel="icon" href="/aw-favicon.svg?v=ebd352b7f305" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/aw-apple-touch-icon.png?v=ebd352b7f305" sizes="180x180">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta name="revision" content="ec7a29d1cfea">
+<meta name="revision" content="7183cfc0f4b4">
 <meta name="theme-color" content="#0d0914">
 <link rel="preload" as="image" href="p-portrait.webp?v=ebd352b7f305" media="(max-aspect-ratio:74/100)" fetchpriority="high">
 <link rel="preload" as="image" href="p-interior.webp?v=ebd352b7f305" fetchpriority="high">
@@ -177,7 +177,6 @@ body.under-paper #stage header{opacity:0;transition-duration:.17s}
 }
 @media(max-height:520px){.shade.b{height:38cqh}}
 .reading #world{opacity:.42;transition:opacity .52s ease}
-.sheet #crt{opacity:0!important;transition:opacity .36s}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001s!important}}
 
 body:not(.up) #crt{opacity:0!important}
@@ -207,9 +206,33 @@ body.sheet #world{transition:opacity .36s ease}
 #sheet.lf .it:before{opacity:.35}
 #sheet.sl #shH h2 span,#sheet.lf #shH h2 span{transform:none;transition:none}
 #stage{background:radial-gradient(115cqw 105cqh at 34% 30%,#392b35,#271d29 46%,#110d18 94%)}
-#sheet.sl{background:radial-gradient(ellipse 65% 52% at 50% 52%,#47352f 0,#302327 38%,#1b151d 76%,#110e16 100%);transition:opacity .26s,visibility 0s .26s}
-.sheet #sheet.sl{transition:opacity .42s ease}
-.sheet[data-view=product] #world{opacity:.59}
+/* The same ceiling light, window and warm wall remain behind the records.
+   Only opacity changes during travel, never a live backdrop blur. */
+#product-light{
+ position:absolute;inset:0;z-index:7;overflow:hidden;pointer-events:none;
+ visibility:hidden;background:#2b293a
+}
+#product-light:before,#product-light:after{content:"";position:absolute;inset:0}
+#product-light:before{
+ inset:-9%;background:url(p-interior.webp?v=ebd352b7f305) center 47%/cover no-repeat;
+ filter:blur(clamp(22px,3.4vmax,74px));opacity:.64
+}
+#product-light:after{
+ background:radial-gradient(ellipse 64% 72% at 82% 38%,#b6896d33,transparent 85%),
+   radial-gradient(ellipse 68% 75% at 15% 56%,#46437840,transparent 89%),
+   linear-gradient(#211e31b0,#23202e65 44%,#1b192da1 100%)
+}
+#sheet.sl,.sheet #sheet.sl{background:none;transition:none;opacity:1}
+.sheet #product-light,.turning #product-light,.turning #sheet.sl{visibility:visible}
+.turning #sheet.sl{pointer-events:none;overflow:hidden}
+.turning #grid li{transition:none}
+.turning header{opacity:0;pointer-events:none}
+.turning header button,.turning #gl{pointer-events:none}
+#sheet.sl #tabs{opacity:1;transition:none}
+#sheet.sl #tabs button:not([aria-pressed=true]):not(:hover){color:#d4c9c4}
+#sheet.sl #shT button:not([aria-pressed=true]):not(:hover){color:#d7c9c2bb}
+#sheet.sl #offerings span{color:#d8cdc7}
+body[data-view=product] #close{color:#fff2e2}
 .sl .it{opacity:1;transition:opacity .28s}
 .sl .it .nm{color:#f4e7da}
 .sl li.nil,.lf li.nil{display:none}
@@ -600,7 +623,8 @@ body[data-view=work] header{visibility:hidden;opacity:0;transition:opacity .18s,
 <div class="shade t"></div><div class="shade b"></div>
 <header><button id="home" aria-label="Back to index"><svg viewBox="0 0 2644 1962" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1570.6 0C1583.19 0 1594.75 6.95831 1600.64 18.085L1900.25 583.699L2610.7 25.4258C2623.83 15.1143 2643.06 24.4633 2643.06 41.1523V834.755C2643.06 847.754 2635.65 859.615 2623.97 865.313L2167.38 1088.02L2603.62 1911.58C2615.62 1934.23 2599.2 1961.5 2573.58 1961.5H1774.38C1761.87 1961.5 1750.36 1954.63 1744.44 1943.61L1688.12 1838.91L1470.44 1427.95L383.617 1958.06C378.975 1960.32 373.877 1961.5 368.712 1961.5H34.0472C8.42232 1961.5 -7.9933 1934.23 4.00129 1911.58L865.311 285.54L740.501 49.915C728.507 27.2708 744.922 0 770.547 0H1570.6ZM459.055 1633.04C440.969 1665.48 480.556 1699.28 509.758 1676.33L1281 1070.3L1033.41 602.897L459.055 1633.04Z"/></svg></button><button id="cbtn" aria-label="Contact">Contact</button></header>
 
-<section id="sheet" aria-label="Products and services">
+<div id="product-light" aria-hidden="true"></div>
+<section id="sheet" aria-label="Products and services" inert>
   <div id="shH">
     <h2 id="shT">
       <button aria-controls="grid" aria-pressed="true">Products</button>
@@ -1438,8 +1462,8 @@ function products(){
     }
   }
 }
-// Only request extra artwork with intent. A touch starts fetching at
-// pointerdown, leaving the full camera travel available to decode it.
+// Early intent can get ahead of the idle pass. Touch starts on pointerdown
+// so even metered devices have the camera move to decode the jackets.
 function intent(id,load){
   const node=$(id);
   for(const event of ['focus','pointerenter','pointerdown'])
@@ -1502,27 +1526,67 @@ function carMove(samples,play){
   carParts().forEach((el,i)=>play(el,frames.map(f=>f[i])))
 }
 
+// Coordinate in the original 1920 × 1200 projection on the stone desk.
+const platter={x:587,y:765,width:124};
+const catalogue=$('#sheet');
+const roomLight=u=>ease(seg(u,.19,.84));
+function settleCatalogue(){
+  if(trip.m!=='product'||trip.u!==trip.to)return;
+  if(trip.to&&mode==='product')sheetShow('product');
+  $('#stage').classList.remove('turning')
+}
 function sheetShow(m){
   if(sheet===m)return;
-  const sh=$('#sheet'),was=sheet;sheet=m;
-  if(was==='product'){closeSort?.();tuckRecords()}
+  if(sheet==='product'){closeSort?.();tuckRecords()}
+  sheet=m;
   workNote.setAttribute('aria-hidden',m!=='work');
-  if(m==='work')return;
-  if(m==='product'){
-    products();sh.scrollTop=0;
-      sh.classList.remove('can-hover');
-      if(!calm.matches){
-        for(const el of sh.querySelectorAll('ul:not([hidden]) > li')){
-          el.animate([{transform:'perspective(1200px) translate3d(0,42px,-68px) rotateX(9deg)',opacity:0},
-            {transform:'perspective(1200px) translate3d(0,0,0) rotateX(0deg)',opacity:1}],
-            {duration:490,delay:Math.min(6,Number(el.style.getPropertyValue('--j')))*38,fill:'backwards',easing:'cubic-bezier(.20,.68,.25,1)'});
-        }
-      }
+  catalogue.classList.remove('can-hover');
+  catalogue.inert=m!=='product';
+  document.body.classList.toggle('sheet',m==='product')
+}
 
-    document.body.classList.add('sheet');return
+// The lens, light, type and jackets all sample the same camera positions.
+// Use the real items so the last projected frame is also the live layout.
+function productMove(samples,play){
+  $('#stage').classList.add('turning');
+  const grid=$('#grid'),list=grid.hidden?$('#offerings'):grid;
+  const jackets=[...list.children].map(el=>{
+    const b=(el.querySelector('.sq')||el).getBoundingClientRect();
+    return {el,cx:b.left+b.width/2,cy:b.top+b.height/2,width:b.width,
+            visible:b.bottom>0&&b.top<vh}
+  });
+  // The last jacket is the top of the stack. On phones pick the
+  // uppermost visible sleeve, even after scrolling down the catalogue.
+  const visibleRows=jackets.filter(row=>row.visible);
+  const lead=small()?visibleRows[0]:visibleRows[visibleRows.length-1];
+  const frames=fn=>samples.map(({u,x,y,s})=>fn(u,x+platter.x*s,y+platter.y*s,s));
+  play($('#product-light'),frames(u=>({opacity:roomLight(u)})));
+  play($('#shH'),frames(u=>{
+    const k=ease(seg(u,.59,.98));
+    return {opacity:k,transform:'translateY('+(1-k)*16+'px)'}
+  }));
+  for(const [i,row] of jackets.entries()){
+    const {el,cx,cy,width,visible}=row;
+    if(!visible||!width)continue;
+    const order=i/Math.max(1,jackets.length-1);
+    if(grid.hidden||(small()&&row!==lead)){
+      // Below the fold, keep the list's scroll position on the return trip.
+      play(el,frames(u=>{
+        const k=ease(seg(u,.48+order*.16,.94+order*.06));
+        return {opacity:k,transform:'translateY('+(1-k)*44+'px)'}
+      }));
+      continue
+    }
+    play(el,frames((u,x,y,s)=>{
+      const lift=ease(seg(u,.24,.87)),spread=ease(seg(u,.39,.99));
+      const size=lerp(platter.width*s/width,1,lift);
+      const dx=(x-cx)*(1-spread),dy=(y-cy)*(1-lift);
+      return {
+        opacity:row===lead?ease(seg(u,.19,.39)):ease(seg(u,.31,.50)),
+        transform:'translate3d('+dx+'px,'+dy+'px,0) perspective(1100px) scale('+size+') rotateX('+(1-lift)*79+'deg)'
+      }
+    }))
   }
-  sh.classList.remove('can-hover');
-  document.body.classList.remove('sheet')
 }
 // Avoid hover on an album that moves underneath a parked mouse during entry.
 $('#grid').addEventListener('pointermove',e=>{
@@ -1531,8 +1595,12 @@ $('#grid').addEventListener('pointermove',e=>{
 $('#grid').addEventListener('pointerleave',()=>$('#sheet').classList.remove('can-hover'));
 
 function liftStep(dt){
-  if(trip.to===1&&((mode==='work'&&trip.u>.968)||(mode==='product'&&trip.u>.32)))sheetShow(mode);
-  sk+=((sheet?1:0)-sk)*(1-Math.exp(-dt*(sheet?(sheet==='product'?5.5:11):9)));if(sk<.003)sk=0;if(sk>.985)sk=1;
+  if(trip.to===1&&mode==='work'&&trip.u>.968)sheetShow(mode);
+  if(trip.m==='product'){
+    sk=roomLight(trip.u);
+    return
+  }
+  sk+=((sheet?1:0)-sk)*(1-Math.exp(-dt*(sheet?11:9)));if(sk<.003)sk=0;if(sk>.985)sk=1;
 }
 
 
@@ -1616,8 +1684,8 @@ function eye(m){
     s=Math.max(home,vw/610,vh/474,Math.min(vw*(phone?.692:.58)/138,vh*(phone?.80:.74)/159));
     px=351;py=473;ty=vh*.51;
   }else if(m==='product'){
-    px=602;py=778;s=home*1.31;ty=vh*.63;
-    tx=vw*.5+(px-960)*home*.62
+    px=platter.x;py=platter.y;ty=vh*.56;
+    s=Math.max(eye('')[3]/K*2.44,vh/472)
   }else if(m==='work'){
     return workLens(eye(''),1)
   }
@@ -1626,7 +1694,7 @@ function eye(m){
 /* the browser's own bars take the colour the picture fades into */
 for(const c of ['#0d0914']){let t=document.querySelector('meta[name=theme-color]');if(!t){t=document.createElement('meta');t.name='theme-color';document.head.append(t)}t.content=c}
 let cam=master,Z=cam;
-const trip={m:'about',u:0,to:0,goal:0,a:0,t:1,next:''},DUR={about:1.12,product:.72,contact:.93,work:1.55};
+const trip={m:'about',u:0,to:0,goal:0,a:0,t:1,next:''},DUR={about:1.12,product:.94,contact:.93,work:1.55};
 const push=t=>t*t*(4.75-5.5*t+1.75*t*t);
 const lensAt=(a,b,k)=>{
   const s=a[3]*Math.pow(b[3]/a[3],k),w=Math.abs(b[3]-a[3])<.0001?k:(s-a[3])/(b[3]-a[3]);
@@ -1645,7 +1713,20 @@ function contactLens(a,b,u){
   const axis=(i,offset)=>lerp(a[i]-a[3]/K*offset,b[i]-b[3]/K*offset,lock)+offset*s;
   return [...HOME,scale,axis(4,960-rack[0]),axis(5,master[5]-rack[1])]
 }
+function flightProgress(m,t){
+  // The jacket tilt and spread already ease out. Keep the middle of
+  // that move broad and leave no idle beat before hover becomes live.
+  if(m==='product')return t*(.5+t*(1.5-t));
+  return m==='work'?t:push(t)
+}
 function flightLens(m,a,u){
+  if(m==='product'&&vh>vw){
+    // On phones the platter begins just outside the crop. Bring it
+    // into frame before the sleeve rises, with the same lens on exit.
+    const c=lensAt(a,Z,u),dx=(960-platter.x)/K;
+    c[4]=lerp(a[4]-dx*a[3],Z[4]-dx*Z[3],u*(2-u))+dx*c[3];
+    return c
+  }
   return m==='work'?workLens(a,u):m==='contact'?contactLens(a,Z,u):lensAt(a,Z,u)
 }
 function shot(){return flightLens(trip.m,eye(''),trip.u)}
@@ -1666,15 +1747,16 @@ function startFlight(t){
   const play=(el,frames)=>list.push(el.animate(frames,{duration,fill:'both',easing:'linear'}));
   const [sx,sy,w]=screenPos,about=t.m==='about';
 
-  const n=t.m==='work'?96:t.m==='contact'?64:32;
+  const n=t.m==='work'?96:t.m==='about'?32:64;
   for(let j=0;j<=n;j++){
-    const u=lerp(t.a,t.to,t.m==='work'?j/n:push(j/n)),c=flightLens(t.m,a,u),s=c[3]/K,x=c[4]-960*s,y=c[5]-master[5]*s;
+    const u=lerp(t.a,t.to,flightProgress(t.m,j/n)),c=flightLens(t.m,a,u),s=c[3]/K,x=c[4]-960*s,y=c[5]-master[5]*s;
     samples.push({u,x,y,s})
   }
   display.hidden=false;
   play(camera,samples.map(({x,y,s})=>({transform:shift(x,y,s)})));
   play(display,samples.map(({x,y,s})=>({transform:shift(x+sx*1920*s,y+sy*1200*s,w*2*s)})));
   if(t.m==='work')carMove(samples,play);
+  if(t.m==='product')productMove(samples,play);
   if(about){
     const scans=samples.map(({u})=>game.scan(u));
     for(const key of ['signal','directory','writing','glaze','bounce']){
@@ -1704,10 +1786,18 @@ function travel(dt){
     return
   }
   t.t=calm.matches?1:motion?Math.min(1,(motion.list[0].currentTime||0)/motion.duration):Math.min(1,t.t+dt/t.length);
-  t.u=t.t>=.99999?t.to:lerp(t.a,t.to,t.m==='work'?t.t:push(t.t));
+  t.u=t.t>=.99999?t.to:lerp(t.a,t.to,flightProgress(t.m,t.t));
   if(t.u===t.to){if(motion)clearFlight();else dirty=true}
 }
-function depart(m){if(m==='contact')primeBooks();if(m==='product')products();last=performance.now();trip.m=m;trip.to=1;Z=eye(m);if(m==='about'){game.open(0)}}
+function depart(m){
+  if(m==='contact')primeBooks();
+  if(m==='product'){
+    products();
+    if(!trip.u)catalogue.scrollTop=0
+  }
+  last=performance.now();trip.m=m;trip.to=1;Z=eye(m);
+  if(m==='about')game.open(0)
+}
 const proj=(c,x,y,z)=>[c[4]+c[3]*(x-c[0])/(y-c[1]),c[5]-c[3]*(z-c[2])/(y-c[1])];
 const ray=(c,px,py)=>[(px-c[4])/c[3],-(py-c[5])/c[3]];
 const fitS=1,dpr=1,at=e=>[e.clientX,e.clientY];
@@ -1741,9 +1831,12 @@ function go(m,push_=true,decoded=false){
   $('#home').setAttribute('aria-label',m?'Back to the room':'Back to index');
   if(fromPaper)parent.postMessage('room:view:'+m,location.origin);
   if(back==='about'){game.close()}
-  /* leaving a shelf: the sheet goes first, then the doors close, then the camera moves */
-  sheetShow('');const leave=()=>{wake();if(mode!==m)return;if(!m){trip.to=0;trip.next=''}else if(trip.u>0&&trip.m!==m){trip.to=0;trip.next=m}else depart(m)};
-  leave();
+  // Hold the current layout until the first reverse camera frame.
+  if(sheet==='product')$('#stage').classList.add('turning');
+  sheetShow('');
+  if(!m){trip.to=0;trip.next=''}
+  else if(trip.u>0&&trip.m!==m){trip.to=0;trip.next=m}
+  else depart(m);
   place();
   if(push_)try{history.replaceState(null,'',m?'#'+m:location.pathname+location.search)}catch{}
 }
@@ -2548,6 +2641,7 @@ function project(){
   camera.style.transform=shift(x,y,s);
   document.body.classList.toggle('at-bench',!trip.u&&!mode);
   carStill(work);
+  settleCatalogue();
   if(contact||!detail.hidden){
     for(const [el,style] of shelfFocus(contact))Object.assign(el.style,style);
     detail.hidden=!contact
@@ -2655,8 +2749,12 @@ Promise.all(warm).then(()=>{
   ready=true;startSky();
   if(!navigator.connection?.saveData){
     // Leave the radio and moving hinge first in the network queue.
-    const idle=()=>{if(window.requestIdleCallback)requestIdleCallback(primeBooks,{timeout:2100});
-      else setTimeout(primeBooks,1100)};
+    const warmArt=()=>{
+      primeBooks();
+      if(!/2g/.test(navigator.connection?.effectiveType||''))products()
+    };
+    const idle=()=>{if(window.requestIdleCallback)requestIdleCallback(warmArt,{timeout:2100});
+      else setTimeout(warmArt,1100)};
     Promise.all([opening,entryGate]).then(idle)
   }
   if(['about','product','work','contact'].includes(h))go(h,false);

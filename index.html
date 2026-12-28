@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="revision" content="ec7a29d1cfea">
+  <meta name="revision" content="7183cfc0f4b4">
   <meta charset="utf-8">
   <script>
   (function(){
@@ -263,23 +263,50 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap
  transition:color .22s ease
 }
 #bio-toggle:before{content:"";position:absolute;inset:-.52rem -.65rem}
-#bio-toggle svg{width:1rem;height:1rem;flex:none;color:#aaa9a4;transition:color .26s}
-#bio-toggle[aria-expanded=true] svg{color:#73736f}
+/* Two strokes pass through the same narrow opening in the baseline. */
+#bio-toggle svg{width:1rem;height:1rem;flex:none;overflow:hidden;color:#888883}
 #bio-toggle:is(:hover,:focus-visible,[aria-expanded=true]){color:var(--ink)}
+#bio-toggle[aria-expanded=true] svg{color:currentColor}
 .keys #bio-toggle:focus-visible:after{left:-.6rem;bottom:50%;transform:translate(-50%,50%)}
-/* Lay out the expanded page once. The five sections and divider share
-   one offset. Neither their dimensions nor their gaps change on hover. */
-#bio{grid-column:1/-1;pointer-events:none;visibility:hidden;opacity:0;
- transform:translateY(-4px);transition:opacity .14s,transform .18s,visibility 0s .18s}
-#bio[aria-hidden=false]{visibility:visible;opacity:1;transform:none;
- transition:opacity .23s ease-out .145s,transform .31s ease-out .13s,visibility 0s}
+#bio-toggle path{transform-origin:8px 8px}
+#bio-toggle .up{opacity:0;transform:translateY(-8px) scale(.62,.48)}
+#bio-toggle[aria-expanded=true] .down{opacity:0;transform:translateY(8px) scale(.62,.48)}
+#bio-toggle[aria-expanded=true] .up{opacity:1;transform:none}
+
+/* Keep the full layout reserved. Move the rule and all sections as one. */
+#bio{grid-column:1/-1;min-width:0;visibility:hidden;pointer-events:none}
+#bio[aria-hidden=false]{visibility:visible;pointer-events:auto}
 main:not(.reading)>section,main:not(.reading) header:after{translate:0 var(--rest,0px)}
 @media(prefers-reduced-motion:no-preference){
- main.bio-ready>section,main.bio-ready header:after{transition:translate .43s cubic-bezier(.23,.68,.23,1) .08s}
- main.bio-ready.reading>section,main.bio-ready.reading header:after{transition-delay:0s}
+ #bio-toggle svg{transition:color .26s}
+ #bio-toggle .up,#bio-toggle[aria-expanded=true] .down{
+   transition:transform .19s cubic-bezier(.45,0,.68,.4),opacity .15s ease-in
+ }
+ #bio-toggle .down,#bio-toggle[aria-expanded=true] .up{
+   transition:transform .36s cubic-bezier(.18,.8,.2,1) .075s,opacity .22s ease-out .09s
+ }
+ main.bio-ready>section,main.bio-ready header:after{
+   transition:translate .39s cubic-bezier(.44,0,.2,1) .075s
+ }
+ main.bio-ready.reading>section,main.bio-ready.reading header:after{
+   transition:translate .54s cubic-bezier(.22,.74,.19,1)
+ }
+ #bio[aria-hidden=true]{transition:visibility 0s .34s}
+ .intro.lined{filter:none}
+ .intro .line{display:block;overflow:hidden;overflow:clip}
+ .intro .line>span{display:block;filter:url(#ink-press)}
+ #bio[aria-hidden=true] .line>span{
+   opacity:0;transform:translateY(-72%);
+   transition:opacity .17s ease-in,transform .245s cubic-bezier(.48,0,.66,.4);
+   transition-delay:var(--out)
+ }
+ #bio[aria-hidden=false] .line>span{
+   transition:opacity .32s cubic-bezier(.32,0,.32,1),transform .46s cubic-bezier(.18,.82,.19,1);
+   transition-delay:var(--in)
+ }
 }
 @media(prefers-reduced-motion:reduce){
- #bio-toggle,#bio-toggle svg,#bio,#bio[aria-hidden=false]{transition:none}
+ #bio-toggle{transition:none}
 }
 .monogram{width:3.55rem;height:auto}
 .intro{padding-top:clamp(.8rem,1.9svh,1.2rem);font-size:1rem;letter-spacing:-.023em;text-wrap:balance}
@@ -659,10 +686,6 @@ html.returning.over-room{background:transparent}
 @media(max-width:34rem) and (max-height:610px){
  .experience .row+.row{margin-top:.14rem}
 }
-@media(prefers-reduced-motion:no-preference){
- #door[aria-busy=true] .impression{transform:translate(-2px,2px) scale(1.21);transition:transform .32s cubic-bezier(.15,.68,.17,1)}
-}
-
 </style>
 </head>
 <body>
@@ -723,8 +746,9 @@ html.returning.over-room{background:transparent}
       <h1>Akhtar Widodo</h1>
       <button type="button" id="bio-toggle" aria-expanded="false" aria-controls="bio">
         Design Engineer
-        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-          <circle cx="3.2" cy="9" r="1.22"/><circle cx="8" cy="9" r="1.22"/><circle cx="12.8" cy="9" r="1.22"/>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="down" d="M3.65 6.25 8 10.5l4.35-4.25"/>
+          <path class="up" d="M3.65 10.25 8 6l4.35 4.25"/>
         </svg>
       </button>
     </div>
@@ -866,16 +890,52 @@ html.returning.over-room{background:transparent}
 <script>
 (()=>{
  const toggle=document.querySelector('#bio-toggle'),bio=document.querySelector('#bio');
- const sheet=toggle.closest('main');
- function reserve(){
-   sheet.style.setProperty('--rest',-bio.getBoundingClientRect().height+'px')
+ const sheet=toggle.closest('main'),intro=bio.querySelector('.intro');
+ const copy=intro.textContent,reduce=matchMedia('(prefers-reduced-motion:reduce)');
+ // Measure the browser's actual line breaks, including text-wrap:balance.
+ // Only rebuild on a change of measure or font, never on hover or per frame.
+ function typeset(){
+   intro.classList.remove('lined');
+   intro.textContent=copy;
+   const height=bio.getBoundingClientRect().height;
+   sheet.style.setProperty('--rest',-height+'px');
+   if(reduce.matches)return;
+   const range=document.createRange(),lines=[];
+   let last;
+   for(const word of copy.matchAll(/\S+/g)){
+     range.setStart(intro.firstChild,word.index);
+     range.setEnd(intro.firstChild,word.index+word[0].length);
+     const top=range.getBoundingClientRect().top;
+     if(last===undefined||Math.abs(top-last)>1)lines.push(word.index);
+     last=top
+   }
+   const pieces=lines.map((start,i)=>{
+     const line=document.createElement('span'),ink=document.createElement('span');
+     line.className='line';
+     line.style.setProperty('--in',58+Math.min(i,4)*51+'ms');
+     line.style.setProperty('--out',Math.min(lines.length-1-i,4)*22+'ms');
+     ink.textContent=copy.slice(start,lines[i+1]);
+     line.append(ink);
+     return line
+   });
+   intro.classList.add('lined');
+   intro.replaceChildren(...pieces)
  }
- reserve();
- if(window.ResizeObserver)new ResizeObserver(reserve).observe(bio);
- else window.addEventListener('resize',reserve);
- let open=false,hovering=false,leaveTimer;
+ typeset();
+ if(window.ResizeObserver){
+   let {width,height}=bio.getBoundingClientRect();
+   new ResizeObserver(([entry])=>{
+     const box=entry.contentRect;
+     if(width===box.width&&height===box.height)return;
+     width=box.width;height=box.height;typeset()
+   }).observe(bio)
+ }else window.addEventListener('resize',typeset);
+ document.fonts.ready.then(typeset);
+ reduce.addEventListener('change',typeset);
+
+ let open=false,hovering=false,timer;
  function setOpen(next){
-   clearTimeout(leaveTimer);
+   clearTimeout(timer);
    if(open===next)return;
    open=next;
    sheet.classList.add('bio-ready');
@@ -883,23 +943,29 @@ html.returning.over-room{background:transparent}
    toggle.setAttribute('aria-expanded',String(open));
    bio.setAttribute('aria-hidden',String(!open))
  }
- toggle.addEventListener('pointerenter',e=>{
-   if(e.pointerType!=='mouse')return;
-   hovering=true;setOpen(true)
- });
- toggle.addEventListener('pointerleave',e=>{
-   if(e.pointerType!=='mouse')return;
-   hovering=false;leaveTimer=setTimeout(()=>setOpen(false),55)
- });
+ function close(){hovering=false;setOpen(false)}
+ for(const part of [toggle,bio]){
+   part.addEventListener('pointerenter',e=>{
+     if(e.pointerType!=='mouse'||(part===bio&&!open))return;
+     hovering=true;clearTimeout(timer);
+     if(!open)timer=setTimeout(()=>setOpen(true),42)
+   });
+   part.addEventListener('pointerleave',e=>{
+     if(e.pointerType!=='mouse')return;
+     hovering=false;clearTimeout(timer);
+     if(open)timer=setTimeout(close,85)
+   })
+ }
  toggle.addEventListener('click',e=>{
-   if(hovering&&e.detail)return;
+   if(hovering&&e.detail){setOpen(true);return}
    setOpen(!open)
  });
  toggle.addEventListener('blur',()=>{if(!hovering)setOpen(false)});
- document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
- window.addEventListener('blur',()=>{hovering=false;setOpen(false)});
-
-
+ document.addEventListener('pointerdown',e=>{
+   if(!toggle.contains(e.target)&&!bio.contains(e.target))close()
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ window.addEventListener('blur',close)
 })();
 </script>
 <script>
@@ -1107,7 +1173,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    door.removeAttribute('aria-busy');meta.content=paperColor;
    door.focus({preventScroll:true})
  };
- // Use the same cutout, hinge and camera path in both directions.
+ // Use the same cutout and fixed focus in both directions.
  // The room stays at its native size behind the paper.
  let stamp,lip;
  function prepareCut(){
@@ -1175,51 +1241,45 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    // A diagonal-only limit left a long motionless tail on phones.
    const start=b.width*.92/661,span=2*(W+.53*H);
    const end=1.035*Math.max(span/456,Math.min(span/399,2*W/309));
-   const bounds=paper.getBoundingClientRect();
-   return flight(back?760:810,(layer,play)=>{
+   // The start and end rectangles define a single stationary focus.
+   // Every point on the die travels along a straight ray through it.
+   const fx=px+(px-W/2)*start/(end-start),fy=py+(py-H/2)*start/(end-start);
+   const ox=449.5+(px-W/2)/(end-start),oy=279+(py-H/2)/(end-start);
+   return flight(back?540:580,(layer,play)=>{
      prepareCut();
      layer.append(lip,stamp);
-     // Sample one continuous move. Derive every edge from the same
-     // subpixel coordinates so that the sheet cannot separate at speed.
      const path=Array.from({length:65},(_,i)=>{
        const t=back?1-i/64:i/64;
-       const z=.38*t+.62*smooth(t);
+       const z=t+.26*t*(1-t);
        const scale=start*Math.pow(end/start,z);
-       const lead=smooth((t-.105)/.765);
-       const x=px+(W/2-px)*lead-449.5*scale,y=py+(H/2-py)*lead-279*scale;
-       return {x,y,scale,t}
+       return {x:fx-ox*scale,y:fy-oy*scale,scale,t}
      });
      play(stamp,path.map(({x,y,scale})=>({transform:matrix(x,y,scale)})));
-     play(lip,path.map(({x,y,scale,t})=>{
-       const distance=108+888*smooth((t-.025)/.545);
-       const angle=-19-15*smooth(t/.39);
-       const s=Math.min(scale,1.6);
-       const origin=matrix(x+712.75*s,y+60*s,4*s);
-       return {transform:origin+' rotate('+angle+'deg) translate3d('+((-960-distance)/4)+'px,-117.5px,0)',
-         opacity:1-smooth((t-.46)/.095)}
+     // Pull the fold along a fixed diagonal. The Room itself never moves.
+     const folded=path[32];
+     play(lip,path.map(point=>{
+       const {x,y,scale,t}=point.t>.5?folded:point;
+       const distance=108+888*smooth(t/.5);
+       const origin=matrix(x+712.75*scale,y+60*scale,4*scale);
+       return {transform:origin+' rotate(-24deg) translate3d('+((-960-distance)/4)+'px,-117.5px,0)',
+         opacity:1-smooth((t-.39)/.095)}
      }));
      for(const side of ['left','right','top','bottom']){
        const edge=document.createElement('div');
        edge.style.cssText='width:100%;height:100%;background:'+paperColor;
        layer.append(edge);
        play(edge,path.map(({x,y,scale})=>{
-         const X=side==='left'?x-W+1:side==='right'?x+768*scale-1:0;
-         const Y=side==='top'?y-H+1:side==='bottom'?y+600*scale-1:0;
+         // Overlap inside the blank trim so fractional zoom cannot expose a seam.
+         const trim=Math.min(5,32*scale);
+         const X=side==='left'?x-W+trim:side==='right'?x+768*scale-trim:0;
+         const Y=side==='top'?y-H+trim:side==='bottom'?y+600*scale-trim:0;
          return {transform:matrix(X,Y,1)}
        }))
      }
-     if(back){
-       play(paper,[{opacity:0,transform:'translate3d(0,5px,0)'},
-         {offset:.745,opacity:0,transform:'translate3d(0,5px,0)',easing:'cubic-bezier(.22,.62,.24,1)'},
-         {opacity:1,transform:'translate3d(0,0,0)'}]);
-       play(door,[{opacity:0},{offset:.87,opacity:0},{opacity:1}])
-     }else{
-       const transformOrigin=(px-bounds.left)+'px '+(py-bounds.top)+'px';
-       play(door,[{opacity:1},{offset:.115,opacity:0},{opacity:0}]);
-       play(paper,[{opacity:1,transformOrigin,transform:'scale(1)',easing:'ease-in-out'},
-         {offset:.23,opacity:0,transformOrigin,transform:'scale(1.055)'},
-         {opacity:0,transformOrigin,transform:'scale(1.055)'}])
-     }
+     // Crossfade the type in place, with no secondary push or settle.
+     const fade=(edge)=>path.map(({t})=>({opacity:1-smooth(t/edge)}));
+     play(paper,fade(.32));
+     play(door,fade(.15))
    })
  }
  function exit(){
@@ -1237,7 +1297,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    if(frame)return frame;
    const el=frame=document.createElement('iframe');
    el.id='visit';el.title='Akhtar Widodo · Room';el.inert=true;
-   el.src=door.href+'?from=paper&v=ec7a29d1cfea';
+   el.src=door.href+'?from=paper&v=7183cfc0f4b4';
    el.onerror=()=>fallback(el);
    document.body.append(el);
    return el
@@ -1319,7 +1379,7 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.r
    if(e.metaKey||e.altKey||e.shiftKey||e.ctrlKey||e.button!==0||location.protocol==='file:')return;
    e.preventDefault();visit(true)
  });
- addEventListener('keydown',e=>{if(e.key==='Escape'&&frame&&!entered)exit()});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&frame?.requested&&!entered)exit()});
  addEventListener('popstate',()=>{if(location.hash==='#room')visit(false);
    else if(['#contact','#about','#work','#product'].includes(location.hash)){
      if(!frame?.requested)location.replace(door.href+location.hash)
